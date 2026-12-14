@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter_Tight, Manrope } from "next/font/google";
 import "./globals.css";
+import { DrawerProvider } from "@/context/DrawerProvider";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${interTight.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-manrope">{children}</body>
+      <body className="min-h-full flex flex-col font-manrope">
+        <DrawerProvider>{children}</DrawerProvider>
+      </body>
     </html>
   );
 }

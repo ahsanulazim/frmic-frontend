@@ -4,7 +4,7 @@ const Hero = () => {
   return (
     <div className="relative">
       <Image
-        className="h-dvh object-cover"
+        className="h-dvh object-cover w-full"
         src="/images/room.jpeg"
         alt="hero"
         width={1920}
