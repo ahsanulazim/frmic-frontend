@@ -1,20 +1,12 @@
-"use client";
-import { useDrawer } from "@/context/DrawerProvider";
 import Dock from "./Dock";
+import DrawerTrigger from "./DrawerTrigger";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
 const Drawer = ({ children }: { children: React.ReactNode }) => {
-  const { drawerRef } = useDrawer();
-
   return (
     <div className="drawer">
-      <input
-        ref={drawerRef}
-        id="my-drawer-2"
-        type="checkbox"
-        className="drawer-toggle lg:hidden"
-      />
+      <DrawerTrigger />
       <div className="drawer-content flex flex-col">
         {/* Navbar */}
         <Navbar />

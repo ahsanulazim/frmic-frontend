@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LuChevronRight, LuSearch, LuShoppingBag } from "react-icons/lu";
 
@@ -31,7 +32,18 @@ const Navbar = () => {
             </label>
           </div>
           <Link href="/" className="text-xl font-bold">
-            Frmic
+            <span
+              title="Frmic by Jonaki Studio"
+              className="flex items-center gap-1"
+            >
+              <Image
+                src="/brand/logo.svg"
+                alt="Frmic Logo"
+                width={30}
+                height={30}
+              />
+              Frmic
+            </span>
           </Link>
         </div>
         <div className="navbar-center hidden lg:flex">

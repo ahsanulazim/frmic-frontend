@@ -1,6 +1,7 @@
 "use client";
 
 import { useDrawer } from "@/context/DrawerProvider";
+import Link from "next/link";
 import { LuHouse, LuMenu, LuShoppingBag, LuUser } from "react-icons/lu";
 
 const Dock = () => {
@@ -8,20 +9,20 @@ const Dock = () => {
 
   return (
     <div className="dock sticky bottom-0 bg-brand-primary lg:hidden">
-      <button>
+      <Link href="/">
         <LuHouse className="size-[1.2em]" />
-      </button>
+      </Link>
       <button onClick={() => drawerRef.current?.click()}>
         <LuMenu className="size-[1.2em] " />
       </button>
 
-      <button className="">
+      <Link href="/cart">
         <LuShoppingBag className="size-[1.2em]" />
-      </button>
+      </Link>
 
-      <button>
+      <Link href="/login">
         <LuUser className="size-[1.2em]" />
-      </button>
+      </Link>
     </div>
   );
 };
