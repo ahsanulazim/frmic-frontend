@@ -7,6 +7,7 @@ const Hero = () => {
         className="h-dvh object-cover w-full"
         src="/images/room.jpeg"
         alt="hero"
+        loading="eager"
         width={1920}
         height={1080}
       />
