@@ -17,3 +17,17 @@
 .btn-brand-secondary {
   @apply bg-brand-secondary text-black border-brand-secondary hover:bg-brand-secondary-hover hover:border-brand-secondary-hover shadow-none;
 }
+
+/* Footer CSS */
+
+.brand-footer h2 {
+  @apply font-bold mb-3;
+}
+
+.brand-footer nav {
+  @apply flex flex-col text-sm gap-1.5;
+}
+
+.brand-footer nav a {
+  @apply opacity-80 hover:opacity-100;
+}

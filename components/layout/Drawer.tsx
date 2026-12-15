@@ -1,5 +1,6 @@
 import Dock from "./Dock";
 import DrawerTrigger from "./DrawerTrigger";
+import Footer from "./Footer";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
@@ -12,6 +13,7 @@ const Drawer = ({ children }: { children: React.ReactNode }) => {
         <Navbar />
         {/* Page content here */}
         {children}
+        <Footer />
         <Dock />
       </div>
       <aside className="drawer-side z-40" data-theme="light">
