@@ -1,8 +1,9 @@
+import { currentYear } from "@/logic/currentYear";
 import Image from "next/image";
 import Link from "next/link";
 import { FaFacebook, FaYoutube } from "react-icons/fa6";
 
-const Footer = () => {
+const Footer = async () => {
   return (
     <footer className="bg-brand-primary">
       <section className="border-b border-b-brand-secondary relative overflow-hidden">
@@ -84,8 +85,8 @@ const Footer = () => {
         <div className="footer max-sm:gap-3 sm:footer-horizontal items-center max-sm:justify-center p-5 max-w-360 mx-auto text-xs">
           <aside className="grid-flow-col items-center">
             <p className="text-center">
-              Copyright © {new Date().getFullYear()} Jonaki Digital Studio - All
-              right reserved
+              Copyright © {currentYear} Jonaki Digital Studio - All right
+              reserved
             </p>
           </aside>
           <nav className="grid-flow-col gap-4 justify-self-center sm:justify-self-end">
