@@ -2,7 +2,7 @@ import ProfileDrop from "./ProfileDrop";
 
 const DashNav = () => {
   return (
-    <div className="navbar bg-base-300 shadow-sm">
+    <div className="navbar bg-base-200 shadow-sm">
       <div className="flex-1">
         <label
           htmlFor="my-drawer-4"

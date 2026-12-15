@@ -2,8 +2,9 @@
 
 import { auth } from "@/firebase/firebase.config";
 import { signOut } from "firebase/auth";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LuLogOut, LuSettings2, LuUser } from "react-icons/lu";
+import { LuHouse, LuLogOut, LuSettings2, LuUser } from "react-icons/lu";
 import { toast } from "sonner";
 
 const ProfileDrop = () => {
@@ -25,6 +26,12 @@ const ProfileDrop = () => {
       tabIndex={-1}
       className="menu dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow-lg"
     >
+      <li>
+        <Link href="/">
+          <LuHouse />
+          Visit Storefront
+        </Link>
+      </li>
       <li>
         <a>
           <LuUser />

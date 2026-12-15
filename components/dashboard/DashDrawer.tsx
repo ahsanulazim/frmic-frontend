@@ -1,4 +1,12 @@
+import Link from "next/link";
 import DashNav from "./DashNav";
+import Image from "next/image";
+import {
+  LuFileBox,
+  LuLayoutDashboard,
+  LuSettings2,
+  LuUser,
+} from "react-icons/lu";
 
 const DashDrawer = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -12,7 +20,9 @@ const DashDrawer = ({ children }: { children: React.ReactNode }) => {
         {/* Navbar */}
         <DashNav />
         {/* Page content here */}
-        <div className="p-4">{children}</div>
+        <div className="p-4 bg-base-300 min-h-[calc(100dvh-64px)]">
+          {children}
+        </div>
       </div>
 
       <div className="drawer-side is-drawer-close:overflow-visible">
@@ -21,57 +31,93 @@ const DashDrawer = ({ children }: { children: React.ReactNode }) => {
           aria-label="close sidebar"
           className="drawer-overlay"
         ></label>
-        <div className="flex min-h-full flex-col items-start bg-base-300 is-drawer-close:w-14 is-drawer-open:w-64">
+        <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+          <Link
+            href="/dashboard"
+            title="Dashboard"
+            className="flex gap-2 items-center is-drawer-close:justify-center px-4 h-16 border-b border-base-100 w-full"
+          >
+            <Image
+              src="/brand/logo-light.svg"
+              alt="Frmic Logo"
+              width={35}
+              height={35}
+            />
+            <div className="is-drawer-close:hidden leading-tight">
+              <p className="font-bold text-sm">Frmic</p>
+              <p className="text-[10px] opacity-60">by Jonaki Digital Studio</p>
+            </div>
+          </Link>
           {/* Sidebar content here */}
           <ul className="menu w-full grow">
             {/* List item */}
             <li>
-              <button
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                data-tip="Homepage"
-              >
-                {/* Home icon */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                  fill="none"
-                  stroke="currentColor"
-                  className="my-1.5 inline-block size-4"
-                >
-                  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
-                  <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                </svg>
-                <span className="is-drawer-close:hidden">Homepage</span>
-              </button>
+              <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
+                Overview
+              </h2>
+              <ul className="before:hidden ms-0 ps-0">
+                <li>
+                  <Link
+                    href="/dashboard"
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Dashboard"
+                  >
+                    {/* Home icon */}
+                    <LuLayoutDashboard className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Dashboard</span>
+                  </Link>
+                </li>
+              </ul>
             </li>
 
             {/* List item */}
             <li>
-              <button
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                data-tip="Settings"
-              >
-                {/* Settings icon */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                  fill="none"
-                  stroke="currentColor"
-                  className="my-1.5 inline-block size-4"
-                >
-                  <path d="M20 7h-9"></path>
-                  <path d="M14 17H5"></path>
-                  <circle cx="17" cy="17" r="3"></circle>
-                  <circle cx="7" cy="7" r="3"></circle>
-                </svg>
-                <span className="is-drawer-close:hidden">Settings</span>
-              </button>
+              <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
+                Sales
+              </h2>
+              <ul className="before:hidden ms-0 ps-0">
+                <li>
+                  <Link
+                    href="/dashboard/orders"
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Orders"
+                  >
+                    {/* Home icon */}
+                    <LuFileBox className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Orders</span>
+                  </Link>
+                </li>
+              </ul>
+            </li>
+
+            {/* List item */}
+            <li>
+              <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
+                Management
+              </h2>
+              <ul className="before:hidden ms-0 ps-0">
+                <li>
+                  <Link
+                    href="/dashboard/users"
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Users"
+                  >
+                    {/* Settings icon */}
+                    <LuUser className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Users</span>
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Settings"
+                  >
+                    {/* Settings icon */}
+                    <LuSettings2 className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Settings</span>
+                  </button>
+                </li>
+              </ul>
             </li>
           </ul>
         </div>

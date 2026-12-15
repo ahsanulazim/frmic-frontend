@@ -6,14 +6,7 @@ const Footer = () => {
   return (
     <footer className="bg-brand-primary">
       <section className="border-b border-b-brand-secondary relative overflow-hidden">
-        <Image
-          src="/images/leaf.svg"
-          alt="leaf"
-          width={150}
-          height={800}
-          className="absolute -bottom-30 -right-5"
-        />
-        <div className="max-w-360 mx-auto p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 brand-footer gap-5">
+        <div className="relative max-w-360 mx-auto px-5 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 brand-footer gap-5 z-10">
           <div>
             <span
               title="Frmic by Jonaki Studio"
@@ -79,6 +72,13 @@ const Footer = () => {
             </div>
           </div>
         </div>
+        <Image
+          src="/images/leaf.svg"
+          alt="leaf"
+          width={150}
+          height={800}
+          className="absolute -bottom-30 -right-5 z-0 pointer-events-none"
+        />
       </section>
       <section>
         <div className="footer max-sm:gap-3 sm:footer-horizontal items-center max-sm:justify-center p-5 max-w-360 mx-auto text-xs">
