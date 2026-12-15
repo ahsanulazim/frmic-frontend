@@ -1,7 +1,10 @@
 const SocialLogin = () => {
   return (
     <>
-      <button className="btn bg-[#1A77F2] text-white border-[#005fd8]">
+      <button
+        type="button"
+        className="btn bg-[#1A77F2] text-white border-[#005fd8]"
+      >
         <svg
           aria-label="Facebook logo"
           width="16"
@@ -49,7 +52,7 @@ const SocialLogin = () => {
         </svg>
         Login with Google
       </button>
-      <button className="btn bg-black text-white border-black">
+      <button type="button" className="btn bg-black text-white border-black">
         <svg
           aria-label="Apple logo"
           width="16"
