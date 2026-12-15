@@ -8,7 +8,7 @@ import { Auth, getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  apiKey: "AIzaSyA2gNEmITcpVGz1v6qkhZLaysGM0W0T5mI",
   authDomain: "frmic-a43a6.firebaseapp.com",
   projectId: "frmic-a43a6",
   storageBucket: "frmic-a43a6.firebasestorage.app",
