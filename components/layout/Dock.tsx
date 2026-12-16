@@ -8,7 +8,7 @@ const Dock = () => {
   const { drawerRef } = useDrawer();
 
   return (
-    <div className="dock sticky bottom-0 bg-brand-primary lg:hidden">
+    <div className="dock sticky bottom-0 bg-brand-primary lg:hidden z-20">
       <Link href="/">
         <LuHouse className="size-[1.2em]" />
       </Link>

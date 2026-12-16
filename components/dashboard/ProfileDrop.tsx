@@ -13,7 +13,7 @@ const ProfileDrop = () => {
   const handleLogout: () => void = async () => {
     try {
       await signOut(auth);
-      router.push("/");
+      router.replace("/");
       toast.warning("Logged Out!");
     } catch (error: any) {
       console.error(error.message);

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LuChevronRight, LuSearch, LuShoppingBag } from "react-icons/lu";
+import CartDrawer from "./CartDrawer";
 
 const Navbar = () => {
   return (
@@ -66,9 +67,20 @@ const Navbar = () => {
           </ul>
         </div>
         <div className="navbar-end">
-          <button className="btn btn-ghost btn-circle btn-outline">
-            <LuShoppingBag className="size-5" />
-          </button>
+          <div className="drawer-end">
+            <input id="my-drawer-1" type="checkbox" className="drawer-toggle" />
+            <div className="drawer-content">
+              {/* Page content here */}
+              <label
+                htmlFor="my-drawer-1"
+                className="btn btn-ghost btn-circle btn-outline"
+              >
+                <LuShoppingBag className="size-5" />
+              </label>
+            </div>
+            <CartDrawer />
+          </div>
+
           <button className="btn btn-ghost btn-circle btn-outline">
             <LuSearch className="size-5" />
           </button>

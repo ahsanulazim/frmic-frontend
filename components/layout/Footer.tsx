@@ -25,7 +25,10 @@ const Footer = async () => {
               </div>
             </span>
             <div className="flex items-center gap-4 mt-5">
-              <a target="_blank" href="#">
+              <a
+                target="_blank"
+                href="https://www.facebook.com/jonakidigitalstudio"
+              >
                 <FaFacebook className="size-6" />
               </a>
               <a target="_blank" href="#">
@@ -83,13 +86,13 @@ const Footer = async () => {
       </section>
       <section>
         <div className="footer max-sm:gap-3 sm:footer-horizontal items-center max-sm:justify-center p-5 max-w-360 mx-auto text-xs">
-          <aside className="grid-flow-col items-center">
+          <aside className="grid-flow-col items-center max-sm:order-2">
             <p className="text-center">
               Copyright © {currentYear} Jonaki Digital Studio - All right
               reserved
             </p>
           </aside>
-          <nav className="grid-flow-col gap-4 justify-self-center sm:justify-self-end">
+          <nav className="grid-flow-col gap-4 justify-self-center sm:justify-self-end max-sm:order-1">
             <Link href="#">Privacy Policy</Link>
             <Link href="#">Terms & Conditions</Link>
             <Link href="#">Support</Link>
