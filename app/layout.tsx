@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Manrope } from "next/font/google";
+import { Hind_Siliguri, Inter_Tight, Manrope } from "next/font/google";
 import "./globals.css";
 import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
@@ -15,6 +15,12 @@ const manrope = Manrope({
   variable: "--font-manrope",
 });
 
+const hindsiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Frmic by Jonaki Digital Studio",
   description:
@@ -28,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${manrope.variable} h-full antialiased`}
+      className={`${interTight.variable} ${manrope.variable} ${hindsiliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-manrope">
         <AuthProvider>
