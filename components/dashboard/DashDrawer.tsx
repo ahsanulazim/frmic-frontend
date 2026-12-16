@@ -2,8 +2,10 @@ import Link from "next/link";
 import DashNav from "./DashNav";
 import Image from "next/image";
 import {
+  LuBox,
   LuFileBox,
   LuLayoutDashboard,
+  LuNotebookText,
   LuSettings2,
   LuUser,
 } from "react-icons/lu";
@@ -90,6 +92,36 @@ const DashDrawer = ({ children }: { children: React.ReactNode }) => {
               </ul>
             </li>
 
+            {/* List item */}
+            <li>
+              <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
+                Catalog
+              </h2>
+              <ul className="before:hidden ms-0 ps-0">
+                <li>
+                  <Link
+                    href="/dashboard/products"
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Products"
+                  >
+                    {/* Settings icon */}
+                    <LuBox className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Products</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/dashboard/categories"
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip="Categories"
+                  >
+                    {/* Settings icon */}
+                    <LuNotebookText className="my-1.5 inline-block size-4" />
+                    <span className="is-drawer-close:hidden">Categories</span>
+                  </Link>
+                </li>
+              </ul>
+            </li>
             {/* List item */}
             <li>
               <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
