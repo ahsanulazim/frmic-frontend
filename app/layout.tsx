@@ -4,6 +4,7 @@ import "./globals.css";
 import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
+import { INDEX_ROBOTS, SITE_NAME } from "@/lib/seo";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -22,12 +23,19 @@ const hindsiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "Frmic by Jonaki Digital Studio",
+  title: {
+    default: `${SITE_NAME} by Jonaki Digital Studio`,
+    template: `%s | ${SITE_NAME}`,
+  },
   description:
     "Best photo frame and digital art seller in Bangladesh. We deliver our products all over Bangladesh",
   icons: {
     icon: "/brand/favicon.svg",
   },
+  applicationName: SITE_NAME,
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  robots: INDEX_ROBOTS,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${interTight.variable} ${manrope.variable} ${hindsiliguri.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-manrope">
         <AuthProvider>
