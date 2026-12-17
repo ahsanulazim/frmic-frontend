@@ -4,9 +4,10 @@ import {
   createContext,
   Dispatch,
   SetStateAction,
+  useCallback,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 type ThemeContextType = {
@@ -16,14 +17,38 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const storedIsDark = localStorage.getItem("isDark");
-      return storedIsDark !== null ? JSON.parse(storedIsDark) : false;
-    }
+const THEME_CHANGE_EVENT = "theme-change";
+
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+  };
+}
+
+function getSnapshot(): boolean {
+  try {
+    const storedIsDark = localStorage.getItem("isDark");
+    return storedIsDark !== null ? Boolean(JSON.parse(storedIsDark)) : false;
+  } catch {
     return false;
-  });
+  }
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  const setIsDark: Dispatch<SetStateAction<boolean>> = useCallback((value) => {
+    const next = typeof value === "function" ? value(getSnapshot()) : value;
+    localStorage.setItem("isDark", JSON.stringify(next));
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  }, []);
 
   useEffect(() => {
     const dashboard = document.getElementById("dashboard");
