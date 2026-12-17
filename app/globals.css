@@ -9,6 +9,7 @@
   --color-brand-primary-hover: #5a160d;
   --color-brand-secondary: #c89b6d;
   --color-brand-secondary-hover: #b18558;
+  --breakpoint-xs: 480px;
 }
 
 .btn-brand-primary {
