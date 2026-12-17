@@ -9,7 +9,7 @@ const Navbar = () => {
       className="bg-transparent fixed top-5 w-full px-5 z-30"
       data-theme="light"
     >
-      <nav className="navbar bg-base-100 rounded-box px-5">
+      <nav className="navbar bg-base-100 rounded-box px-5 shadow-md">
         <div className="navbar-start">
           <div className="flex-none lg:hidden">
             <label

@@ -1,12 +1,15 @@
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import DashDrawer from "@/components/dashboard/DashDrawer";
+import { ThemeProvider } from "@/context/ThemeProvider";
 
 export const instant = false;
 
 const layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <ProtectedRoute>
-      <DashDrawer>{children}</DashDrawer>
+      <ThemeProvider>
+        <DashDrawer>{children}</DashDrawer>
+      </ThemeProvider>
     </ProtectedRoute>
   );
 };
