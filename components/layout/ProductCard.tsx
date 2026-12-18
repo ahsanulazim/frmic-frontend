@@ -23,9 +23,14 @@ const ProductCard = () => {
             Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
           </h2>
         </Link>
-        <p className="text-lg font-bold font-inter-tight text-brand-primary">
-          <span className="font-hind-siliguri">৳</span>1000
-        </p>
+        <div className="space-x-3">
+          <span className="text-lg font-bold font-inter-tight text-brand-primary">
+            <span className="font-hind-siliguri">৳</span>1000
+          </span>
+          <span className="font-inter-tight line-through opacity-70">
+            <span className="font-hind-siliguri">৳</span>1200
+          </span>
+        </div>
         <div className="card-actions">
           <Link href="/category/product" className="w-full">
             <button className="btn btn-brand-primary w-full">

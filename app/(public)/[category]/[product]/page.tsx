@@ -216,7 +216,7 @@ const page = async () => {
         </div>
       </section>
       <section>
-        <div className="lg:hidden fixed bottom-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+        <div className="lg:hidden fixed bottom-16 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-[11px] text-zinc-400 uppercase font-medium">
               Price

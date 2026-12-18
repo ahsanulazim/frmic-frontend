@@ -1,6 +1,8 @@
 import BestSellers from "@/components/home/BestSellers";
+import GamingPosters from "@/components/home/GamingPosters";
 import Hero from "@/components/home/Hero";
 import LovelyMarquee from "@/components/layout/LovelyMarquee";
+import Image from "next/image";
 
 const page = () => {
   return (
@@ -13,6 +15,27 @@ const page = () => {
       </section>
       <section className="bg-base-300" data-theme="light">
         <BestSellers />
+      </section>
+      <section className="bg-base-300" data-theme="light">
+        <div className="max-w-360 mx-auto p-5 relative">
+          <div className="absolute space-y-2 top-1/2 -translate-y-1/2 left-10 md:left-15 bg-white/70 p-5 rounded-box backdrop-blur-lg max-sm:hidden">
+            <h2 className="font-bold text-brand-primary text-xl lg:text-4xl">
+              GAMING POSTERS
+            </h2>
+            <p className="max-lg:text-sm">That Change your room's vibe!</p>
+            <button className="btn btn-brand-secondary">Shop Now</button>
+          </div>
+          <Image
+            src="/product/ad.jpg"
+            alt="ad"
+            width={1344}
+            height={378}
+            className="rounded-box w-full"
+          />
+        </div>
+      </section>
+      <section className="bg-base-300" data-theme="light">
+        <GamingPosters />
       </section>
     </main>
   );
