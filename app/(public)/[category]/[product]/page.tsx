@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa6";
 import { LuHouse } from "react-icons/lu";
 import { EmblaOptionsType } from "embla-carousel";
+import SimilerProductCard from "@/components/layout/SimilerProductCard";
 
 const OPTIONS: EmblaOptionsType = {};
 const Product_Images = [
@@ -98,7 +99,7 @@ const page = async () => {
             </div>
             <div>
               <h2 className="font-bold text-lg">Size</h2>
-              <div className="mt-2 space-x-5">
+              <div className="mt-2 space-x-3">
                 <button className="btn btn-sm">4R</button>
                 <button className="btn btn-sm">5R</button>
                 <button className="btn btn-sm">10R</button>
@@ -153,52 +154,84 @@ const page = async () => {
           </div>
         </div>
       </section>
+      <section className="bg-base-300">
+        <div className="max-w-360 p-5 mx-auto grid grid-cols-1 lg:grid-cols-8 gap-5">
+          <div className="lg:col-span-6">
+            {/* name of each tab group should be unique */}
+            <div className="tabs max-xs:tabs-sm tabs-border">
+              <input
+                type="radio"
+                name="my_tabs_2"
+                className="tab"
+                aria-label="Specification"
+                defaultChecked
+              />
+              <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Expedita, earum necessitatibus nam quia quae non quam delectus?
+                Dolore illum, error in ea earum necessitatibus repudiandae.
+                Enim, sint officiis? Sed repellendus, accusantium eligendi nisi
+                eveniet sapiente quam ex porro dolor voluptatem quasi eius
+                beatae quod nulla error, deleniti exercitationem laudantium
+                repudiandae at nostrum. Dolorem vero rerum minima eveniet
+                aspernatur, quasi soluta numquam praesentium sapiente asperiores
+                sunt, tempore dolores dolorum sed minus nemo qui ab
+                exercitationem, consectetur blanditiis ipsam molestias aliquid
+                neque! Atque veniam labore cumque sapiente suscipit porro
+                deleniti illum ullam facilis aliquid vitae voluptatum officiis
+                eveniet doloribus, ducimus sequi dolores?
+              </div>
+
+              <input
+                type="radio"
+                name="my_tabs_2"
+                className="tab"
+                aria-label="Description"
+              />
+              <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
+                Tab content 2
+              </div>
+
+              <input
+                type="radio"
+                name="my_tabs_2"
+                className="tab"
+                aria-label="Reviews"
+              />
+              <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
+                Tab content 3
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-2">
+            <ul className="list bg-base-100 border-base-300 border rounded-box">
+              <li className="p-4 pb-2 text-center font-bold text-brand-primary tracking-wide text-lg">
+                You may Also Like
+              </li>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <SimilerProductCard key={i} />
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
       <section>
-        <div className="max-w-360 p-5 mx-auto">
-          {/* name of each tab group should be unique */}
-          <div className="tabs max-xs:tabs-sm tabs-border">
-            <input
-              type="radio"
-              name="my_tabs_2"
-              className="tab"
-              aria-label="Specification"
-              defaultChecked
-            />
-            <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Expedita,
-              earum necessitatibus nam quia quae non quam delectus? Dolore
-              illum, error in ea earum necessitatibus repudiandae. Enim, sint
-              officiis? Sed repellendus, accusantium eligendi nisi eveniet
-              sapiente quam ex porro dolor voluptatem quasi eius beatae quod
-              nulla error, deleniti exercitationem laudantium repudiandae at
-              nostrum. Dolorem vero rerum minima eveniet aspernatur, quasi
-              soluta numquam praesentium sapiente asperiores sunt, tempore
-              dolores dolorum sed minus nemo qui ab exercitationem, consectetur
-              blanditiis ipsam molestias aliquid neque! Atque veniam labore
-              cumque sapiente suscipit porro deleniti illum ullam facilis
-              aliquid vitae voluptatum officiis eveniet doloribus, ducimus sequi
-              dolores?
-            </div>
-
-            <input
-              type="radio"
-              name="my_tabs_2"
-              className="tab"
-              aria-label="Description"
-            />
-            <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
-              Tab content 2
-            </div>
-
-            <input
-              type="radio"
-              name="my_tabs_2"
-              className="tab"
-              aria-label="Reviews"
-            />
-            <div className="tab-content border-base-300 bg-base-100 p-5 lg:p-10">
-              Tab content 3
-            </div>
+        <div className="lg:hidden fixed bottom-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+          <div className="flex flex-col">
+            <span className="text-[11px] text-zinc-400 uppercase font-medium">
+              Price
+            </span>
+            <span className="font-bold text-xl min-[390px]:text-2xl">
+              <span className="font-hind-siliguri">৳</span>1000
+            </span>
+          </div>
+          <div className="gap-2 flex items-center">
+            <button className="btn max-[390px]:btn-sm btn-brand-primary rounded-full">
+              Add to Cart
+            </button>
+            <button className="btn max-[390px]:btn-sm btn-brand-secondary rounded-full">
+              Buy Now
+            </button>
           </div>
         </div>
       </section>
