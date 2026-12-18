@@ -37,7 +37,7 @@ const layout = async ({ children }: { children: React.ReactNode }) => {
   }
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?session=invalid");
   }
 
   return (

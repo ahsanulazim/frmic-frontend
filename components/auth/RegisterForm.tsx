@@ -3,7 +3,7 @@
 import { api } from "@/axios/axios";
 import SocialLogin from "@/components/auth/SocialLogin";
 import { auth } from "@/firebase/firebase.config";
-import { createServerSession } from "@/lib/auth-session";
+import { clearServerSession, createServerSession } from "@/lib/auth-session";
 import { registerSchema } from "@/schema/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createUserWithEmailAndPassword } from "firebase/auth";
@@ -44,18 +44,27 @@ const RegisterForm = () => {
 
   const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     setIsLoading(true);
+    let createdFirebaseUser: Awaited<
+      ReturnType<typeof createUserWithEmailAndPassword>
+    >["user"] | null = null;
+
     try {
       const cred = await createUserWithEmailAndPassword(
         auth,
         data.email,
         data.password,
       );
+      createdFirebaseUser = cred.user;
       await createServerSession(cred.user);
       await api.post("/api/users/create-user", { name: data.name });
       toast.success("Account Created Successfully");
       router.replace("/dashboard");
       router.refresh();
     } catch (error: any) {
+      if (createdFirebaseUser) {
+        await createdFirebaseUser.delete().catch(() => {});
+        await clearServerSession().catch(() => {});
+      }
       //console.error(error.code);
       toast.error(
         error.code === "auth/email-already-in-use"

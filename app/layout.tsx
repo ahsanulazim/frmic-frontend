@@ -5,6 +5,7 @@ import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
 import { INDEX_ROBOTS, SITE_NAME } from "@/lib/seo";
+import QueryProvider from "@/query/QueryProvider";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -46,12 +47,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-manrope">
-        <AuthProvider>
-          <DrawerProvider>
-            <Toaster position="top-center" richColors />
-            {children}
-          </DrawerProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <DrawerProvider>
+              <Toaster position="top-center" richColors />
+              {children}
+            </DrawerProvider>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
