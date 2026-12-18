@@ -7,8 +7,8 @@ const Footer = async () => {
   return (
     <footer className="bg-brand-primary">
       <section className="border-b border-b-brand-secondary relative overflow-hidden">
-        <div className="relative max-w-360 mx-auto px-5 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 brand-footer gap-5 z-10">
-          <div>
+        <div className="relative max-w-360 mx-auto px-5 py-10 grid grid-cols-2 lg:grid-cols-4 brand-footer gap-5 z-10">
+          <div className="max-sm:col-span-2">
             <span
               title="Frmic by Jonaki Studio"
               className="flex items-center gap-3 text-3xl font-bold"
@@ -56,7 +56,7 @@ const Footer = async () => {
               <Link href="#">Terms & Conditions</Link>
             </nav>
           </div>
-          <div>
+          <div className="max-sm:col-span-2">
             <h2>Stay Connected</h2>
             <p className="text-sm opacity-80">
               Get the latest offers and updates.
