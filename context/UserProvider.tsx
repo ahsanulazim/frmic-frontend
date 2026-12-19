@@ -10,7 +10,8 @@ import {
   useState,
 } from "react";
 
-export type UserRole = "customer" | "member" | "admin";
+import type { UserRole } from "@/lib/auth-role";
+export type { UserRole };
 
 export type UserData = {
   _id: string;

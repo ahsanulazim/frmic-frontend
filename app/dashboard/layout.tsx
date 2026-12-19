@@ -1,10 +1,10 @@
-import { api } from "@/axios/axios";
 import DashDrawer from "@/components/dashboard/DashDrawer";
 import { ThemeProvider } from "@/context/ThemeProvider";
-import { UserData, UserProvider } from "@/context/UserProvider";
+import { UserProvider } from "@/context/UserProvider";
+import { canAccessDashboard } from "@/lib/auth-role";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
+import { requireServerUser } from "@/lib/server-auth";
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const instant = false;
@@ -18,26 +18,10 @@ export const metadata: Metadata = {
 };
 
 const layout = async ({ children }: { children: React.ReactNode }) => {
-  const sessionCookie = (await cookies()).get("session")?.value;
+  const user = await requireServerUser();
 
-  if (!sessionCookie) {
-    redirect("/login");
-  }
-
-  let user: UserData | null = null;
-  try {
-    const { data } = await api.get<{ user: UserData }>("/api/users/me", {
-      headers: {
-        Cookie: `session=${sessionCookie}`,
-      },
-    });
-    user = data.user;
-  } catch {
-    user = null;
-  }
-
-  if (!user) {
-    redirect("/login?session=invalid");
+  if (!canAccessDashboard(user.role)) {
+    redirect("/my-account");
   }
 
   return (

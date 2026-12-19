@@ -2,7 +2,9 @@
 
 import { api } from "@/axios/axios";
 import SocialLogin from "@/components/auth/SocialLogin";
+import type { UserData } from "@/context/UserProvider";
 import { auth } from "@/firebase/firebase.config";
+import { getDefaultRouteForRole } from "@/lib/auth-role";
 import { clearServerSession, createServerSession } from "@/lib/auth-session";
 import { registerSchema } from "@/schema/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -56,9 +58,12 @@ const RegisterForm = () => {
       );
       createdFirebaseUser = cred.user;
       await createServerSession(cred.user);
-      await api.post("/api/users/create-user", { name: data.name });
+      const { data: created } = await api.post<{ user: UserData }>(
+        "/api/users/create-user",
+        { name: data.name },
+      );
       toast.success("Account Created Successfully");
-      router.replace("/dashboard");
+      router.replace(getDefaultRouteForRole(created.user.role));
       router.refresh();
     } catch (error: any) {
       if (createdFirebaseUser) {

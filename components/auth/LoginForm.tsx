@@ -1,6 +1,9 @@
 "use client";
+import { api } from "@/axios/axios";
 import SocialLogin from "@/components/auth/SocialLogin";
+import type { UserData } from "@/context/UserProvider";
 import { auth } from "@/firebase/firebase.config";
+import { getDefaultRouteForRole } from "@/lib/auth-role";
 import { createServerSession } from "@/lib/auth-session";
 import { loginSchema } from "@/schema/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,8 +51,9 @@ const LoginForm = () => {
         data.password,
       );
       await createServerSession(cred.user);
+      const { data: meData } = await api.get<{ user: UserData }>("/api/users/me");
       toast.success("Successfully Logged in!");
-      router.replace("/dashboard");
+      router.replace(getDefaultRouteForRole(meData.user.role));
       router.refresh();
     } catch (error: any) {
       //console.error(error.code);
