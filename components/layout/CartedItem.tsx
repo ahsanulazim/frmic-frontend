@@ -19,22 +19,21 @@ const CartedItem = () => {
             Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
           </h2>
         </div>
-        <div className="flex items-center gap-1">
-          <span className="font-bold">
-            <span className="font-hind-siliguri">৳</span>1000
+        <div className="join border border-base-300 rounded-box bg-base-100">
+          <button className="btn btn-xs btn-ghost join-item">-</button>
+          <span className="px-3 py-1 flex items-center font-semibold text-xs">
+            1
           </span>
-
-          <LuX />
-
-          <span>
-            1 = <span className="font-hind-siliguri">৳</span>1000
-          </span>
+          <button className="btn btn-xs btn-ghost join-item">+</button>
         </div>
       </div>
-      <div>
+      <div className="flex flex-col justify-between items-end">
         <button className="btn btn-xs btn-square btn-error">
           <LuTrash2 />
         </button>
+        <span className="font-bold">
+          <span className="font-hind-siliguri">৳</span>1000
+        </span>
       </div>
     </li>
   );

@@ -1,4 +1,5 @@
 import BestSellers from "@/components/home/BestSellers";
+import FAQ from "@/components/home/FAQ";
 import GamingPosters from "@/components/home/GamingPosters";
 import Hero from "@/components/home/Hero";
 import LovelyMarquee from "@/components/layout/LovelyMarquee";
@@ -36,6 +37,9 @@ const page = () => {
       </section>
       <section className="bg-base-300" data-theme="light">
         <GamingPosters />
+      </section>
+      <section className="bg-base-300" data-theme="light">
+        <FAQ />
       </section>
     </main>
   );

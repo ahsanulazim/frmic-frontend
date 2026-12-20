@@ -1,5 +1,6 @@
 import { LuShoppingBag } from "react-icons/lu";
 import CartedItem from "./CartedItem";
+import Link from "next/link";
 
 const CartDrawer = () => {
   const isCartEmpty: boolean = false;
@@ -35,7 +36,16 @@ const CartDrawer = () => {
                   <span className="font-hind-siliguri">৳</span>1000
                 </span>
               </div>
-              <button className="btn btn-brand-primary w-full">Checkout</button>
+              <div className="flex gap-3 items-center">
+                <Link href="/cart" className="flex-1">
+                  <button className="btn btn-brand-primary w-full">Cart</button>
+                </Link>
+                <Link href="/checkout" className="flex-1">
+                  <button className="btn btn-brand-secondary w-full">
+                    Checkout
+                  </button>
+                </Link>
+              </div>
             </div>
           </>
         )}

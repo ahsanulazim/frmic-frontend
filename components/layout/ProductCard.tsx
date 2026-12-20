@@ -4,7 +4,7 @@ import { LuHeart, LuShoppingBag } from "react-icons/lu";
 
 const ProductCard = () => {
   return (
-    <div className="card max-lg:card-sm bg-base-100">
+    <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
       <Link href="/category/product" className="relative">
         <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
           Save $500

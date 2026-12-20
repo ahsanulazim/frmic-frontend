@@ -54,7 +54,7 @@ const ProfileDrop = () => {
         className="menu dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow-lg"
       >
         <li>
-          <Link href="/">
+          <Link href="/" target="_blank">
             <LuHouse />
             Visit Storefront
           </Link>
