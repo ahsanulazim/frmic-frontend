@@ -1,14 +1,7 @@
 import StatCard from "@/components/dashboard/users/StatCard";
-import UsersTable from "@/components/dashboard/users/UsersTable";
+import UsersSection from "@/components/dashboard/users/UsersSection";
 import Link from "next/link";
-import {
-  LuLayoutDashboard,
-  LuPlus,
-  LuSearch,
-  LuUserCheck,
-  LuUsersRound,
-  LuUserX,
-} from "react-icons/lu";
+import { LuLayoutDashboard } from "react-icons/lu";
 
 export const instant = false;
 
@@ -39,35 +32,7 @@ const Users = () => {
         <StatCard />
         <StatCard />
       </section>
-      <section className="bg-base-100 p-5 rounded-box space-y-5">
-        <div className="flex justify-between items-start md:items-center max-md:flex-col gap-5">
-          <div className="md:max-w-lg w-full">
-            <label htmlFor="" className="input rounded-full  w-full">
-              <LuSearch className="opacity-50" />
-              <input
-                type="search"
-                name=""
-                id=""
-                placeholder="Search Customers..."
-              />
-            </label>
-          </div>
-          <div className="flex items-center gap-2">
-            <select defaultValue="" className="select rounded-full">
-              <option value="" disabled={true}>
-                Filters
-              </option>
-              <option>All Customers</option>
-              <option>Active Customers</option>
-              <option>Banned Customers</option>
-            </select>
-            <button className="btn btn-brand-primary rounded-full">
-              <LuPlus /> Add Customer
-            </button>
-          </div>
-        </div>
-        <UsersTable />
-      </section>
+      <UsersSection />
     </main>
   );
 };

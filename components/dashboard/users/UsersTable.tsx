@@ -1,88 +1,193 @@
 "use client";
 
-import { useState } from "react";
-import Pagination from "@/components/layout/Pagination";
+import { useEffect, useRef, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import { LuTrash2 } from "react-icons/lu";
+import { getAllUsers, type DashboardUser, type UserRole } from "@/api/users";
+import Pagination from "@/components/layout/Pagination";
+import UserDeleteModal from "./UserDeleteModal";
+import { UsersTableSkeleton } from "@/components/skeleton/UsersTableSkeleton";
 
-const UsersTable = () => {
+interface UsersTableProps {
+  search?: string;
+}
+
+const ITEMS_PER_PAGE = 10;
+
+const ROLE_BADGE_CLASSES: Record<UserRole, string> = {
+  admin: "badge-error",
+  member: "badge-info",
+  customer: "badge-ghost",
+};
+
+const formatJoinedDate = (isoDate: string) => {
+  const parsed = moment(isoDate);
+  return parsed.isValid() ? parsed.format("Do MMM, YYYY") : "—";
+};
+
+const UsersTable = ({ search = "" }: UsersTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = 10;
+  const [userToDelete, setUserToDelete] = useState<DashboardUser | null>(null);
+  const deleteModalRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+    queryKey: ["users", currentPage, ITEMS_PER_PAGE, search],
+    queryFn: () =>
+      getAllUsers({
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+        search,
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const openDeleteModal = (user: DashboardUser) => {
+    setUserToDelete(user);
+    deleteModalRef.current?.showModal();
+  };
+
+  const handleUserDeleted = () => {
+    setUserToDelete(null);
+    if (data?.users.length === 1 && currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const users = data?.users ?? [];
+  const pagination = data?.pagination;
+  const totalPages = Math.max(pagination?.totalPages ?? 1, 1);
+
   return (
     <div>
       <div className="overflow-x-auto rounded-box">
         <table className="table">
-          {/* head */}
           <thead className="bg-base-200">
             <tr>
+              <th>SL</th>
               <th>Customer</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Verified</th>
               <th>Orders</th>
-              <th>Status</th>
               <th>Joined</th>
-              <th>Last Login</th>
               <th className="text-right">Total Spend</th>
               <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            {/* row 1 */}
-            <tr>
-              <td>Cy Ganderton</td>
-              <td>10</td>
-              <td>
-                <div className="badge badge-success badge-soft">Active</div>
-              </td>
-              <td>09th Sept, 2026</td>
-              <td>10th Sept, 2026</td>
-              <td className="text-right">$1000</td>
-              <td className="text-right">
-                <button className="btn btn-square btn-error btn-sm">
-                  <LuTrash2 />
-                </button>
-              </td>
-            </tr>
-            {/* row 2 */}
-            <tr>
-              <td>Hart Hagerty</td>
-              <td>20</td>
-              <td>
-                <div className="badge badge-success badge-soft">Active</div>
-              </td>
-              <td>19th Oct, 2026</td>
-              <td>20th Oct, 2026</td>
-              <td className="text-right">$550</td>
-              <td className="text-right">
-                <button className="btn btn-square btn-error btn-sm">
-                  <LuTrash2 />
-                </button>
-              </td>
-            </tr>
-            {/* row 3 */}
-            <tr>
-              <td>Brice Swyre</td>
-              <td>15</td>
-              <td>
-                <div className="badge badge-error badge-soft">Banned</div>
-              </td>
-              <td>01th Nov, 2026</td>
-              <td>01th Nov, 2026</td>
-              <td className="text-right">$850</td>
-              <td className="text-right">
-                <button className="btn btn-square btn-error btn-sm">
-                  <LuTrash2 />
-                </button>
-              </td>
-            </tr>
+          <tbody
+            className={
+              isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+            }
+          >
+            {isLoading ? (
+              <UsersTableSkeleton ITEMS_PER_PAGE={ITEMS_PER_PAGE} />
+            ) : isError ? (
+              <tr>
+                <td colSpan={9} className="py-10 text-center">
+                  <div className="space-y-3">
+                    <p className="text-error text-sm">
+                      {(error as any)?.response?.data?.message ||
+                        "Failed to load users."}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      onClick={() => refetch()}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : users.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={9}
+                  className="py-10 text-center text-sm opacity-70"
+                >
+                  {search.trim()
+                    ? `No users found matching "${search.trim()}".`
+                    : "No users found."}
+                </td>
+              </tr>
+            ) : (
+              users.map((user, index) => {
+                const serial = (pagination?.from ?? 1) + index;
+                return (
+                  <tr key={user._id}>
+                    <td className="font-medium opacity-70">{serial}</td>
+                    <td>
+                      <div className="font-medium">{user.name}</div>
+                      <div className="text-xs opacity-60">{user.email}</div>
+                    </td>
+                    <td>{user.phone || "—"}</td>
+                    <td>
+                      <span
+                        className={`badge badge-sm capitalize ${ROLE_BADGE_CLASSES[user.role]}`}
+                      >
+                        {user.role}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge badge-sm ${
+                          user.emailVerified ? "badge-success" : "badge-warning"
+                        }`}
+                      >
+                        {user.emailVerified ? "Verified" : "Unverified"}
+                      </span>
+                    </td>
+                    <td>{user.orders ?? 0}</td>
+                    <td>{formatJoinedDate(user.createdAt)}</td>
+                    <td className="text-right">
+                      <span className="font-hind-siliguri">৳</span>
+                      {(user.totalSpend ?? 0).toLocaleString()}
+                    </td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        className="btn btn-square btn-error btn-sm"
+                        aria-label={`Delete ${user.name}`}
+                        onClick={() => openDeleteModal(user)}
+                      >
+                        <LuTrash2 />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
+
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
-        <span className="text-sm opacity-70">Showing 1 to 7 of 1280 Users</span>
+        <span className="text-sm opacity-70">
+          {pagination
+            ? pagination.totalUsers > 0
+              ? `Showing ${pagination.from} to ${pagination.to} of ${pagination.totalUsers} Users`
+              : "Showing 0 Users"
+            : "Loading users..."}
+        </span>
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
+          disabled={isLoading || isFetching}
         />
       </div>
+
+      <UserDeleteModal
+        ref={deleteModalRef}
+        user={userToDelete}
+        onDeleted={handleUserDeleted}
+        onCancel={() => setUserToDelete(null)}
+      />
     </div>
   );
 };

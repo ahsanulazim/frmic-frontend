@@ -4,6 +4,7 @@ import {
   LuFileBox,
   LuLayoutDashboard,
   LuNotebookText,
+  LuPalette,
   LuSettings2,
   LuUser,
 } from "react-icons/lu";
@@ -76,6 +77,16 @@ const DashSidebar = () => {
                   {/* Settings icon */}
                   <LuBox className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Products</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/dashboard/products/attributes"
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Attributes"
+                >
+                  <LuPalette className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Attributes</span>
                 </Link>
               </li>
               <li>

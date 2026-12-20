@@ -4,7 +4,7 @@ import ThemeSwitcher from "./ThemeSwitcher";
 
 const DashNav = () => {
   return (
-    <div className="navbar bg-base-200 shadow-sm">
+    <div className="navbar sticky z-30 top-0 bg-base-100 border-b border-black/10">
       <div className="flex-1">
         <label
           htmlFor="my-drawer-4"
