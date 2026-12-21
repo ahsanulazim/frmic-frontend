@@ -28,6 +28,7 @@ export type ProductStatus = "draft" | "published" | "scheduled" | "archived";
 
 export type DashboardProduct = ProductFormOutput & {
   _id: string;
+  categorySlug?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -48,12 +49,18 @@ export interface GetAllProductsParams {
   limit?: number;
   search?: string;
   status?: ProductStatus | "";
+  visibility?: string;
   category?: string;
 }
 
 export interface GetAllProductsResponse {
   products: DashboardProduct[];
   pagination: ProductsPagination;
+}
+
+export interface GetProductBySlugResponse {
+  product: DashboardProduct;
+  relatedProducts: DashboardProduct[];
 }
 
 /**
@@ -207,11 +214,60 @@ export const getAllProducts = async (
         limit: params.limit ?? 10,
         ...(params.search ? { search: params.search } : {}),
         ...(params.status ? { status: params.status } : {}),
+        ...(params.visibility ? { visibility: params.visibility } : {}),
         ...(params.category ? { category: params.category } : {}),
       },
     },
   );
   return data;
+};
+
+export const getNewArrivalProducts = async (
+  limit = 5,
+): Promise<DashboardProduct[]> => {
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "http://localhost:5000";
+
+  const params = new URLSearchParams({
+    page: "1",
+    limit: String(limit),
+    status: "published",
+    visibility: "public,featured",
+  });
+
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/products/get-all?${params.toString()}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as GetAllProductsResponse;
+    return data.products ?? [];
+  } catch {
+    return [];
+  }
+};
+
+export const getProductBySlug = async (
+  slug: string,
+): Promise<GetProductBySlugResponse | null> => {
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "http://localhost:5000";
+
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/products/by-slug/${encodeURIComponent(slug)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as GetProductBySlugResponse;
+  } catch {
+    return null;
+  }
 };
 
 export const getProductById = async (

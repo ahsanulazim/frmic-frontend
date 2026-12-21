@@ -1,38 +1,175 @@
+import type { DashboardProduct } from "@/api/products";
 import Image from "next/image";
 import Link from "next/link";
-import { LuHeart, LuShoppingBag } from "react-icons/lu";
+import { LuShoppingBag } from "react-icons/lu";
 
-const ProductCard = () => {
+interface ProductCardProps {
+  product?: DashboardProduct;
+}
+
+const isSaleActiveByDate = (
+  saleStartDate?: string,
+  saleEndDate?: string,
+  now = new Date(),
+) => {
+  if (saleStartDate && now < new Date(saleStartDate)) return false;
+  if (saleEndDate && now > new Date(saleEndDate)) return false;
+  return true;
+};
+
+const resolveCardPricing = (product: DashboardProduct) => {
+  const saleActive = isSaleActiveByDate(
+    product.saleStartDate,
+    product.saleEndDate,
+  );
+
+  if (product.hasVariants) {
+    const activeVariants = (product.variants ?? []).filter(
+      (variant) => variant.isActive !== false,
+    );
+
+    if (activeVariants.length > 0) {
+      const lowest = activeVariants.reduce((best, current) => {
+        const bestHasDiscount =
+          saleActive &&
+          best.salePrice !== undefined &&
+          best.salePrice < best.regularPrice;
+        const bestEffective = bestHasDiscount
+          ? best.salePrice!
+          : best.regularPrice;
+
+        const currentHasDiscount =
+          saleActive &&
+          current.salePrice !== undefined &&
+          current.salePrice < current.regularPrice;
+        const currentEffective = currentHasDiscount
+          ? current.salePrice!
+          : current.regularPrice;
+
+        return currentEffective < bestEffective ? current : best;
+      });
+
+      const hasDiscount =
+        saleActive &&
+        lowest.salePrice !== undefined &&
+        lowest.salePrice < lowest.regularPrice;
+      const effectivePrice = hasDiscount
+        ? lowest.salePrice!
+        : lowest.regularPrice;
+
+      return {
+        regularPrice: lowest.regularPrice,
+        effectivePrice,
+        hasDiscount,
+      };
+    }
+  }
+
+  const hasDiscount =
+    saleActive &&
+    product.salePrice !== undefined &&
+    product.salePrice < product.regularPrice;
+  const effectivePrice = hasDiscount
+    ? product.salePrice!
+    : product.regularPrice;
+
+  return {
+    regularPrice: product.regularPrice,
+    effectivePrice,
+    hasDiscount,
+  };
+};
+
+const ProductCard = ({ product }: ProductCardProps) => {
+  if (!product) {
+    return (
+      <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
+        <Link href="/shop/category/product" className="relative">
+          <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
+            -17%
+          </div>
+          <Image
+            width={600}
+            height={600}
+            className="aspect-square object-cover w-full"
+            src="/product/Botanical-Art.png"
+            alt="Framed Poster"
+          />
+        </Link>
+        <div className="card-body">
+          <Link href="/shop/category/product">
+            <h2 className="card-title text-sm line-clamp-2">
+              Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
+            </h2>
+          </Link>
+          <div className="space-x-3">
+            <span className="text-lg font-bold font-inter-tight text-brand-primary">
+              <span className="font-hind-siliguri">৳</span>1000
+            </span>
+            <span className="font-inter-tight line-through opacity-70">
+              <span className="font-hind-siliguri">৳</span>1200
+            </span>
+          </div>
+          <div className="card-actions">
+            <Link href="/shop/category/product" className="w-full">
+              <button className="btn btn-brand-primary w-full">
+                <LuShoppingBag /> Buy Now
+              </button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const primaryImage =
+    product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
+  const imageUrl = primaryImage?.url || "/product/Botanical-Art.png";
+  const imageAlt = primaryImage?.alt || product.title;
+  const productHref = `/shop/${product.categorySlug}/${product.slug}`;
+
+  const { regularPrice, effectivePrice, hasDiscount } =
+    resolveCardPricing(product);
+  const discountPercent =
+    hasDiscount && regularPrice > 0
+      ? Math.round(((regularPrice - effectivePrice) / regularPrice) * 100)
+      : 0;
+
   return (
     <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
-      <Link href="/shop/category/product" className="relative">
-        <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
-          Save $500
-        </div>
+      <Link href={productHref} className="relative">
+        {discountPercent > 0 && (
+          <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
+            -{discountPercent}%
+          </div>
+        )}
         <Image
           width={600}
           height={600}
+          unoptimized
           className="aspect-square object-cover w-full"
-          src="/product/Botanical-Art.png"
-          alt="Shoes"
+          src={imageUrl}
+          alt={imageAlt}
         />
       </Link>
       <div className="card-body">
-        <Link href="/shop/category/product">
-          <h2 className="card-title text-sm line-clamp-2">
-            Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
-          </h2>
+        <Link href={productHref}>
+          <h2 className="card-title text-sm line-clamp-2">{product.title}</h2>
         </Link>
         <div className="space-x-3">
           <span className="text-lg font-bold font-inter-tight text-brand-primary">
-            <span className="font-hind-siliguri">৳</span>1000
+            <span className="font-hind-siliguri">৳</span>
+            {effectivePrice}
           </span>
-          <span className="font-inter-tight line-through opacity-70">
-            <span className="font-hind-siliguri">৳</span>1200
-          </span>
+          {hasDiscount && (
+            <span className="font-inter-tight line-through opacity-70">
+              <span className="font-hind-siliguri">৳</span>
+              {regularPrice}
+            </span>
+          )}
         </div>
         <div className="card-actions">
-          <Link href="/shop/category/product" className="w-full">
+          <Link href={productHref} className="w-full">
             <button className="btn btn-brand-primary w-full">
               <LuShoppingBag /> Buy Now
             </button>

@@ -24,7 +24,8 @@ const ThumbnailCarouselBtn = ({ selected, thumb, onClick }: PropType) => {
           alt={thumb.title}
           width={100}
           height={100}
-          className="rounded-box"
+          unoptimized
+          className="rounded-box aspect-square object-cover"
         />
       </button>
     </div>

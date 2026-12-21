@@ -4,6 +4,7 @@ import "./globals.css";
 import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
+import { CartProvider } from "@/context/CartProvider";
 import { INDEX_ROBOTS, SITE_NAME } from "@/lib/seo";
 import QueryProvider from "@/query/QueryProvider";
 
@@ -49,10 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-manrope">
         <QueryProvider>
           <AuthProvider>
-            <DrawerProvider>
-              <Toaster position="top-center" richColors />
-              {children}
-            </DrawerProvider>
+            <CartProvider>
+              <DrawerProvider>
+                <Toaster position="top-center" richColors />
+                {children}
+              </DrawerProvider>
+            </CartProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

@@ -14,9 +14,10 @@ export type ProductImagesType = {
 type PropType = {
   slides: ProductImagesType[];
   options?: EmblaOptionsType;
+  activeImageUrl?: string;
 };
 
-const ThumbnailCarousel = ({ slides, options }: PropType) => {
+const ThumbnailCarousel = ({ slides, options, activeImageUrl }: PropType) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [emblaMainRef, emblaMainApi] = useEmblaCarousel(options);
   const [emblaThumbsRef, emblaThumbsApi] = useEmblaCarousel({
@@ -36,17 +37,25 @@ const ThumbnailCarousel = ({ slides, options }: PropType) => {
     if (!emblaMainApi || !emblaThumbsApi) return;
     setSelectedIndex(emblaMainApi.selectedScrollSnap());
     emblaThumbsApi.scrollTo(emblaMainApi.selectedScrollSnap());
-  }, [emblaMainApi, emblaThumbsApi, setSelectedIndex]);
+  }, [emblaMainApi, emblaThumbsApi]);
 
   useEffect(() => {
     if (!emblaMainApi) return;
-    onSelect();
 
     emblaMainApi.on("select", onSelect).on("reInit", onSelect);
     return () => {
       emblaMainApi.off("select", onSelect).off("reInit", onSelect);
     };
   }, [emblaMainApi, onSelect]);
+
+  // Sync carousel when a variant with a specific image is selected
+  useEffect(() => {
+    if (!emblaMainApi || !activeImageUrl) return;
+    const matchIndex = slides.findIndex((s) => s.image === activeImageUrl);
+    if (matchIndex !== -1) {
+      emblaMainApi.scrollTo(matchIndex);
+    }
+  }, [activeImageUrl, slides, emblaMainApi]);
 
   return (
     <div className="embla">
@@ -55,9 +64,10 @@ const ThumbnailCarousel = ({ slides, options }: PropType) => {
           {slides.map((slide) => (
             <div className="embla__slide" key={slide.id}>
               <Image
-                className="rounded-xl"
+                className="rounded-xl w-full aspect-square object-cover"
                 width={800}
                 height={800}
+                unoptimized
                 src={slide.image}
                 alt={slide.title}
               />
@@ -66,20 +76,22 @@ const ThumbnailCarousel = ({ slides, options }: PropType) => {
         </div>
       </div>
 
-      <div className="embla-thumbs">
-        <div className="embla-thumbs__viewport" ref={emblaThumbsRef}>
-          <div className="embla-thumbs__container">
-            {slides.map((slide) => (
-              <ThumbnailCarouselBtn
-                key={slide.id}
-                onClick={() => onThumbClick(slide.id)}
-                selected={slide.id === selectedIndex}
-                thumb={slide}
-              />
-            ))}
+      {slides.length > 1 && (
+        <div className="embla-thumbs">
+          <div className="embla-thumbs__viewport" ref={emblaThumbsRef}>
+            <div className="embla-thumbs__container">
+              {slides.map((slide, idx) => (
+                <ThumbnailCarouselBtn
+                  key={slide.id}
+                  onClick={() => onThumbClick(idx)}
+                  selected={idx === selectedIndex}
+                  thumb={slide}
+                />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -1,34 +1,56 @@
+import type { DashboardProduct } from "@/api/products";
+import { resolveLowestProductPrice } from "@/lib/productPricing";
 import Image from "next/image";
 import Link from "next/link";
 
-const SimilerProductCard = () => {
+interface SimilerProductCardProps {
+  product?: DashboardProduct;
+}
+
+const SimilerProductCard = ({ product }: SimilerProductCardProps) => {
+  if (!product) {
+    return null;
+  }
+
+  const primaryImage =
+    product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
+  const imageUrl = primaryImage?.url || "/product/Botanical-Art.png";
+  const imageAlt = primaryImage?.alt || product.title;
+  const productHref = `/shop/${product.categorySlug || "all"}/${product.slug}`;
+
+  const { regularPrice, effectivePrice, hasDiscount } =
+    resolveLowestProductPrice(product);
+
   return (
     <li className="list-row">
-      <Link href="/category/product">
+      <Link href={productHref}>
         <Image
           width={100}
           height={100}
-          className="aspect-square object-cover"
-          src="/product/Botanical-Art.png"
-          alt="Shoes"
+          unoptimized
+          className="aspect-square object-cover rounded-box"
+          src={imageUrl}
+          alt={imageAlt}
         />
       </Link>
       <div>
         <Link
-          href="/category/product"
+          href={productHref}
           className="link link-hover hover:text-brand-primary"
         >
-          <h2 className="card-title text-sm line-clamp-3">
-            Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
-          </h2>
+          <h2 className="card-title text-sm line-clamp-3">{product.title}</h2>
         </Link>
-        <div className="space-x-3">
+        <div className="space-x-3 mt-1">
           <span className="font-bold text-lg text-brand-primary">
-            <span className="font-hind-siliguri">৳</span>1000
+            <span className="font-hind-siliguri">৳</span>
+            {effectivePrice}
           </span>
-          <span className="opacity-70 line-through">
-            <span className="font-hind-siliguri">৳</span> 1200
-          </span>
+          {hasDiscount && (
+            <span className="opacity-70 line-through">
+              <span className="font-hind-siliguri">৳</span>
+              {regularPrice}
+            </span>
+          )}
         </div>
       </div>
     </li>

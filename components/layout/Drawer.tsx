@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Dock from "./Dock";
 import DrawerTrigger from "./DrawerTrigger";
 import Footer from "./Footer";
@@ -22,7 +23,13 @@ const Drawer = ({ children }: { children: React.ReactNode }) => {
           aria-label="close sidebar"
           className="drawer-overlay"
         ></label>
-        <Sidebar />
+        <Suspense
+          fallback={
+            <div className="bg-base-100 min-h-full w-80 p-4 shadow-xl" />
+          }
+        >
+          <Sidebar />
+        </Suspense>
       </aside>
     </div>
   );

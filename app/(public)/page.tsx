@@ -2,6 +2,7 @@ import BestSellers from "@/components/home/BestSellers";
 import FAQ from "@/components/home/FAQ";
 import GamingPosters from "@/components/home/GamingPosters";
 import Hero from "@/components/home/Hero";
+import NewArrivals from "@/components/home/NewArrivals";
 import OurCategories from "@/components/home/OurCategories";
 import LovelyMarquee from "@/components/layout/LovelyMarquee";
 import Image from "next/image";
@@ -21,6 +22,9 @@ const page = () => {
         data-theme="light"
       >
         <OurCategories />
+      </section>
+      <section className="bg-base-300" data-theme="light">
+        <NewArrivals />
       </section>
       <section className="bg-base-300" data-theme="light">
         <BestSellers />
