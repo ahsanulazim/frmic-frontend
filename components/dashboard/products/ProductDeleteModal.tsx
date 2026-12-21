@@ -2,34 +2,36 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { deleteUser, type DashboardUser } from "@/api/users";
+import { deleteProduct, type DashboardProduct } from "@/api/products";
 
-interface UserDeleteModalProps {
+interface ProductDeleteModalProps {
   ref: React.RefObject<HTMLDialogElement | null>;
-  user: DashboardUser | null;
+  product: DashboardProduct | null;
   onDeleted?: () => void;
   onCancel?: () => void;
 }
 
 const ProductDeleteModal = ({
   ref,
-  user,
+  product,
   onDeleted,
   onCancel,
-}: UserDeleteModalProps) => {
+}: ProductDeleteModalProps) => {
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteUser(id),
+    mutationFn: (id: string) => deleteProduct(id),
     onSuccess: (res) => {
-      toast.success(res.message || "User deleted successfully");
+      toast.success(res.message || "Product deleted successfully");
       ref.current?.close();
       onDeleted?.();
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
     },
     onError: (err: any) => {
       const message =
-        err?.response?.data?.message || err?.message || "Failed to delete user";
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to delete product";
       toast.error(message);
     },
   });
@@ -43,8 +45,8 @@ const ProductDeleteModal = ({
   };
 
   const handleConfirm = () => {
-    if (!user || isDeleting) return;
-    deleteMutation.mutate(user._id);
+    if (!product || isDeleting) return;
+    deleteMutation.mutate(product._id);
   };
 
   return (
@@ -60,14 +62,16 @@ const ProductDeleteModal = ({
       }}
     >
       <div className="modal-box">
-        <h3 className="font-bold text-lg text-error">Delete User</h3>
+        <h3 className="font-bold text-lg text-error">Delete Product</h3>
         <p className="py-4 text-sm">
           Are you sure you want to delete{" "}
-          <span className="font-semibold">{user?.name || "this user"}</span>
-          {user?.email ? (
-            <span className="opacity-70"> ({user.email})</span>
+          <span className="font-semibold">
+            {product?.title || "this product"}
+          </span>
+          {product?.sku ? (
+            <span className="opacity-70"> (SKU: {product.sku})</span>
           ) : null}
-          ? This action will permanently remove their account and cannot be
+          ? This action will permanently remove the product and cannot be
           undone.
         </p>
         <div className="modal-action">
@@ -83,7 +87,7 @@ const ProductDeleteModal = ({
             type="button"
             className="btn btn-error"
             onClick={handleConfirm}
-            disabled={isDeleting || !user}
+            disabled={isDeleting || !product}
           >
             {isDeleting ? (
               <>

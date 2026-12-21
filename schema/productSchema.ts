@@ -126,8 +126,10 @@ export const productFormSchema = z
     isFragile: z.boolean().default(true),
 
     // Organization
-    category: z.string().trim().min(1, "Please select or enter a category"),
+    category: z.string().trim().min(1, "Please select a category"),
+    categoryId: z.string().optional().default(""),
     subcategory: z.string().trim().optional().default(""),
+    subcategoryId: z.string().optional().default(""),
     collections: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
 

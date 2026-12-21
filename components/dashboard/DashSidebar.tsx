@@ -81,7 +81,7 @@ const DashSidebar = () => {
               </li>
               <li>
                 <Link
-                  href="/dashboard/products/attributes"
+                  href="/dashboard/attributes"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Attributes"
                 >

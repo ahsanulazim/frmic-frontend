@@ -1,20 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormContext } from "react-hook-form";
-import { LuEye, LuFolderTree, LuTag, LuX } from "react-icons/lu";
+import { LuEye, LuFolderTree, LuPlus, LuTag, LuX } from "react-icons/lu";
+import { toast } from "sonner";
+import { createCategory, getAllCategories } from "@/api/categories";
 import type { ProductFormValues } from "@/schema/productSchema";
-
-const DEFAULT_CATEGORIES = [
-  "Gaming Posters",
-  "Framed Wall Art",
-  "Minimalist Posters",
-  "Anime & Manga",
-  "Movies & TV",
-  "Music & Bands",
-  "Abstract & Typography",
-  "Custom Frames",
-];
 
 const DEFAULT_COLLECTIONS = [
   "Best Sellers",
@@ -32,9 +24,13 @@ const SidebarPanel = () => {
     formState: { errors },
   } = useFormContext<ProductFormValues>();
 
+  const queryClient = useQueryClient();
   const status = watch("status");
   const title = watch("title") || "Untitled Product";
-  const category = watch("category") || "Category";
+  const rawCategory = watch("category") || "";
+  const category = rawCategory || "Category";
+  const categoryId = watch("categoryId") || "";
+  const rawSubcategory = watch("subcategory") || "";
   const regularPrice = watch("regularPrice") || 0;
   const salePrice = watch("salePrice");
   const images = watch("images") ?? [];
@@ -42,7 +38,87 @@ const SidebarPanel = () => {
   const tags = watch("tags") ?? [];
 
   const [tagInput, setTagInput] = useState("");
-  const [customCategoryMode, setCustomCategoryMode] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickName, setQuickName] = useState("");
+  const [quickParentId, setQuickParentId] = useState("");
+
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+    queryKey: ["categories", "active"],
+    queryFn: () => getAllCategories({ activeOnly: true, includeCounts: false }),
+  });
+
+  const topLevelCategories = useMemo(
+    () => categories.filter((c) => !c.parent),
+    [categories],
+  );
+
+  const selectedCategoryObj = useMemo(() => {
+    if (categoryId) {
+      const byId = topLevelCategories.find((c) => c._id === categoryId);
+      if (byId) return byId;
+    }
+    if (rawCategory) {
+      return topLevelCategories.find((c) => c.name === rawCategory);
+    }
+    return undefined;
+  }, [topLevelCategories, categoryId, rawCategory]);
+
+  const subcategoryOptions = useMemo(() => {
+    if (!selectedCategoryObj) return [];
+    return categories.filter((c) => c.parent === selectedCategoryObj._id);
+  }, [categories, selectedCategoryObj]);
+
+  const quickAddMutation = useMutation({
+    mutationFn: async () => {
+      const trimmed = quickName.trim();
+      if (!trimmed) {
+        throw new Error("Category name is required");
+      }
+      return createCategory({
+        name: trimmed,
+        parent: quickParentId || null,
+        isActive: true,
+      });
+    },
+    onSuccess: (created) => {
+      toast.success(`Added "${created.name}"`);
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+
+      if (created.parent) {
+        const parentCat = topLevelCategories.find(
+          (c) => c._id === created.parent,
+        );
+        if (parentCat) {
+          setValue("category", parentCat.name, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+          setValue("categoryId", parentCat._id, { shouldDirty: true });
+        }
+        setValue("subcategory", created.name, { shouldDirty: true });
+        setValue("subcategoryId", created._id, { shouldDirty: true });
+      } else {
+        setValue("category", created.name, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+        setValue("categoryId", created._id, { shouldDirty: true });
+        setValue("subcategory", "", { shouldDirty: true });
+        setValue("subcategoryId", "", { shouldDirty: true });
+      }
+
+      setQuickName("");
+      setQuickParentId("");
+      setQuickAddOpen(false);
+    },
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to create category",
+      );
+    },
+  });
 
   const primaryImage =
     images.find((img) => img.isPrimary)?.url || images[0]?.url || "";
@@ -161,37 +237,103 @@ const SidebarPanel = () => {
             </h2>
             <button
               type="button"
-              onClick={() => setCustomCategoryMode((prev) => !prev)}
-              className="btn btn-xs btn-link p-0 h-auto min-h-0"
+              onClick={() => {
+                setQuickAddOpen((prev) => !prev);
+                if (!quickAddOpen && selectedCategoryObj) {
+                  setQuickParentId(selectedCategoryObj._id);
+                }
+              }}
+              className="btn btn-xs btn-link p-0 h-auto min-h-0 gap-1"
             >
-              {customCategoryMode ? "Select Preset" : "Custom"}
+              {quickAddOpen ? (
+                <>
+                  <LuX className="w-3 h-3" /> Close
+                </>
+              ) : (
+                <>
+                  <LuPlus className="w-3 h-3" /> Quick Add
+                </>
+              )}
             </button>
           </div>
+
+          {quickAddOpen && (
+            <div className="p-3 rounded-lg border border-base-300 bg-base-200/40 space-y-2">
+              <input
+                type="text"
+                placeholder="New category name"
+                className="input input-xs input-bordered w-full"
+                value={quickName}
+                onChange={(e) => setQuickName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    quickAddMutation.mutate();
+                  }
+                }}
+              />
+              <select
+                className="select select-xs select-bordered w-full"
+                value={quickParentId}
+                onChange={(e) => setQuickParentId(e.target.value)}
+              >
+                <option value="">Top-level Category</option>
+                {topLevelCategories.map((cat) => (
+                  <option key={cat._id} value={cat._id}>
+                    Subcategory of: {cat.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => quickAddMutation.mutate()}
+                disabled={quickAddMutation.isPending}
+                className="btn btn-xs btn-primary w-full"
+              >
+                {quickAddMutation.isPending ? "Adding..." : "Save & Select"}
+              </button>
+            </div>
+          )}
 
           <div>
             <label className="label py-1">
               <span className="label-text text-xs font-medium">Category *</span>
             </label>
-            {customCategoryMode ? (
-              <input
-                type="text"
-                placeholder="Enter custom category"
-                className="input input-sm input-bordered w-full"
-                {...register("category")}
-              />
-            ) : (
-              <select
-                className="select select-sm select-bordered w-full"
-                {...register("category")}
-              >
-                <option value="">Select category...</option>
-                {DEFAULT_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            )}
+            <select
+              className="select select-sm select-bordered w-full"
+              value={rawCategory}
+              disabled={categoriesLoading}
+              onChange={(e) => {
+                const selectedName = e.target.value;
+                const matched = topLevelCategories.find(
+                  (c) => c.name === selectedName,
+                );
+                setValue("category", selectedName, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                setValue("categoryId", matched?._id || "", {
+                  shouldDirty: true,
+                });
+                setValue("subcategory", "", { shouldDirty: true });
+                setValue("subcategoryId", "", { shouldDirty: true });
+              }}
+            >
+              <option value="">
+                {categoriesLoading
+                  ? "Loading categories..."
+                  : "Select category..."}
+              </option>
+              {rawCategory &&
+                !topLevelCategories.some((c) => c.name === rawCategory) && (
+                  <option value={rawCategory}>{rawCategory} (Legacy)</option>
+                )}
+              {topLevelCategories.map((cat) => (
+                <option key={cat._id} value={cat.name}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
             {errors.category && (
               <p className="text-error text-xs mt-1">
                 {errors.category.message}
@@ -205,12 +347,45 @@ const SidebarPanel = () => {
                 Subcategory (Optional)
               </span>
             </label>
-            <input
-              type="text"
-              placeholder="e.g. Valorant, Retro, Wood Frame"
-              className="input input-sm input-bordered w-full"
-              {...register("subcategory")}
-            />
+            <select
+              className="select select-sm select-bordered w-full"
+              value={rawSubcategory}
+              disabled={
+                !selectedCategoryObj ||
+                (subcategoryOptions.length === 0 && !rawSubcategory)
+              }
+              onChange={(e) => {
+                const selectedSubName = e.target.value;
+                const matchedSub = subcategoryOptions.find(
+                  (c) => c.name === selectedSubName,
+                );
+                setValue("subcategory", selectedSubName, {
+                  shouldDirty: true,
+                });
+                setValue("subcategoryId", matchedSub?._id || "", {
+                  shouldDirty: true,
+                });
+              }}
+            >
+              <option value="">
+                {!selectedCategoryObj
+                  ? "Select a category first..."
+                  : subcategoryOptions.length === 0
+                    ? "No subcategories available"
+                    : "Select subcategory (optional)..."}
+              </option>
+              {rawSubcategory &&
+                !subcategoryOptions.some((c) => c.name === rawSubcategory) && (
+                  <option value={rawSubcategory}>
+                    {rawSubcategory} (Legacy)
+                  </option>
+                )}
+              {subcategoryOptions.map((sub) => (
+                <option key={sub._id} value={sub.name}>
+                  {sub.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

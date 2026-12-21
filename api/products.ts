@@ -24,6 +24,38 @@ export interface ProductResponse {
   };
 }
 
+export type ProductStatus = "draft" | "published" | "scheduled" | "archived";
+
+export type DashboardProduct = ProductFormOutput & {
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export interface ProductsPagination {
+  page: number;
+  limit: number;
+  totalProducts: number;
+  totalPages: number;
+  from: number;
+  to: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface GetAllProductsParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: ProductStatus | "";
+  category?: string;
+}
+
+export interface GetAllProductsResponse {
+  products: DashboardProduct[];
+  pagination: ProductsPagination;
+}
+
 /**
  * Compress and convert an image file to WebP in the browser before uploading.
  */
@@ -157,7 +189,37 @@ export const checkSlugAvailability = async (
 export const createProduct = async (
   payload: ProductFormOutput,
 ): Promise<ProductResponse> => {
-  const { data } = await api.post<ProductResponse>("/api/products", payload);
+  const { data } = await api.post<ProductResponse>(
+    "/api/products/create-product",
+    payload,
+  );
+  return data;
+};
+
+export const getAllProducts = async (
+  params: GetAllProductsParams = {},
+): Promise<GetAllProductsResponse> => {
+  const { data } = await api.get<GetAllProductsResponse>(
+    "/api/products/get-all",
+    {
+      params: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+        ...(params.search ? { search: params.search } : {}),
+        ...(params.status ? { status: params.status } : {}),
+        ...(params.category ? { category: params.category } : {}),
+      },
+    },
+  );
+  return data;
+};
+
+export const getProductById = async (
+  id: string,
+): Promise<{ product: DashboardProduct }> => {
+  const { data } = await api.get<{ product: DashboardProduct }>(
+    `/api/products/get-product/${id}`,
+  );
   return data;
 };
 
@@ -166,8 +228,17 @@ export const updateProduct = async (
   payload: Partial<ProductFormOutput>,
 ): Promise<ProductResponse> => {
   const { data } = await api.patch<ProductResponse>(
-    `/api/products/${id}`,
+    `/api/products/edit-product/${id}`,
     payload,
+  );
+  return data;
+};
+
+export const deleteProduct = async (
+  id: string,
+): Promise<{ message: string }> => {
+  const { data } = await api.delete<{ message: string }>(
+    `/api/products/delete-product/${id}`,
   );
   return data;
 };

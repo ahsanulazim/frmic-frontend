@@ -84,7 +84,9 @@ const DEFAULT_VALUES: ProductFormValues = {
   freeShipping: false,
   isFragile: true,
   category: "",
+  categoryId: "",
   subcategory: "",
+  subcategoryId: "",
   collections: [],
   tags: [],
   seo: {
@@ -212,6 +214,9 @@ const ProductForm = ({
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       }
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      if (mode === "edit" && productId) {
+        queryClient.invalidateQueries({ queryKey: ["product", productId] });
+      }
       router.push("/dashboard/products");
     },
     onError: (err: any) => {
@@ -467,41 +472,59 @@ const ProductForm = ({
                 Discard
               </button>
 
-              <button
-                type="button"
-                onClick={() => submitWithStatus("draft")}
-                className="btn max-xs:btn-xs btn-outline"
-                disabled={mutation.isPending}
-              >
-                {mutation.isPending && currentStatus === "draft" ? (
-                  <span className="loading loading-spinner" />
-                ) : (
-                  <LuSave />
-                )}
-                Save as Draft
-              </button>
+              {mode === "edit" ? (
+                <button
+                  type="button"
+                  onClick={() => submitWithStatus()}
+                  className="btn max-xs:btn-xs btn-brand-primary"
+                  disabled={mutation.isPending || slugStatus === "taken"}
+                >
+                  {mutation.isPending ? (
+                    <span className="loading loading-spinner" />
+                  ) : (
+                    <LuSave />
+                  )}
+                  Update Product
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => submitWithStatus("draft")}
+                    className="btn max-xs:btn-xs btn-outline"
+                    disabled={mutation.isPending}
+                  >
+                    {mutation.isPending && currentStatus === "draft" ? (
+                      <span className="loading loading-spinner" />
+                    ) : (
+                      <LuSave />
+                    )}
+                    Save as Draft
+                  </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  submitWithStatus(
-                    currentStatus === "scheduled" ? "scheduled" : "published",
-                  )
-                }
-                className="btn max-xs:btn-xs btn-brand-primary "
-                disabled={mutation.isPending || slugStatus === "taken"}
-              >
-                {mutation.isPending && currentStatus !== "draft" ? (
-                  <span className="loading loading-spinner" />
-                ) : (
-                  <LuRocket />
-                )}
-                {currentStatus === "scheduled"
-                  ? "Schedule Product"
-                  : mode === "edit"
-                    ? "Update & Publish"
-                    : "Publish Product"}
-              </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      submitWithStatus(
+                        currentStatus === "scheduled"
+                          ? "scheduled"
+                          : "published",
+                      )
+                    }
+                    className="btn max-xs:btn-xs btn-brand-primary"
+                    disabled={mutation.isPending || slugStatus === "taken"}
+                  >
+                    {mutation.isPending && currentStatus !== "draft" ? (
+                      <span className="loading loading-spinner" />
+                    ) : (
+                      <LuRocket />
+                    )}
+                    {currentStatus === "scheduled"
+                      ? "Schedule Product"
+                      : "Publish Product"}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

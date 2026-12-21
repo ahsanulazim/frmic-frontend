@@ -5,7 +5,7 @@ import { LuHeart, LuShoppingBag } from "react-icons/lu";
 const ProductCard = () => {
   return (
     <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
-      <Link href="/category/product" className="relative">
+      <Link href="/shop/category/product" className="relative">
         <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
           Save $500
         </div>
@@ -18,7 +18,7 @@ const ProductCard = () => {
         />
       </Link>
       <div className="card-body">
-        <Link href="/category/product">
+        <Link href="/shop/category/product">
           <h2 className="card-title text-sm line-clamp-2">
             Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
           </h2>
@@ -32,7 +32,7 @@ const ProductCard = () => {
           </span>
         </div>
         <div className="card-actions">
-          <Link href="/category/product" className="w-full">
+          <Link href="/shop/category/product" className="w-full">
             <button className="btn btn-brand-primary w-full">
               <LuShoppingBag /> Buy Now
             </button>
