@@ -26,10 +26,10 @@ const AccountLogoutButton = () => {
     <button
       type="button"
       onClick={handleLogout}
-      className="text-error hover:bg-error hover:text-error-content"
+      className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-error hover:bg-error hover:text-error-content transition-colors cursor-pointer"
     >
-      <LuLogOut />
-      Logout
+      <LuLogOut className="size-4 shrink-0" />
+      <span>Logout</span>
     </button>
   );
 };

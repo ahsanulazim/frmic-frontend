@@ -1,6 +1,7 @@
 import { api } from "@/axios/axios";
 
 export type UserRole = "customer" | "member" | "admin";
+export type CustomerType = "registered" | "guest";
 
 export interface DashboardUser {
   _id: string;
@@ -8,11 +9,16 @@ export interface DashboardUser {
   email: string;
   emailVerified: boolean;
   phone?: string;
-  role: UserRole;
+  role: UserRole | "guest";
+  isGuest?: boolean;
+  companyName?: string;
+  district?: string;
+  thana?: string;
   orders: number;
   totalSpend: number;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
+  lastOrderAt?: string;
 }
 
 export interface UsersPagination {
@@ -30,6 +36,7 @@ export interface GetAllUsersParams {
   page?: number;
   limit?: number;
   search?: string;
+  type?: CustomerType;
 }
 
 export interface GetAllUsersResponse {
@@ -45,8 +52,9 @@ export const getAllUsers = async ({
   page = 1,
   limit = 10,
   search = "",
+  type = "registered",
 }: GetAllUsersParams = {}): Promise<GetAllUsersResponse> => {
-  const params: Record<string, string | number> = { page, limit };
+  const params: Record<string, string | number> = { page, limit, type };
   const trimmedSearch = search.trim();
   if (trimmedSearch) {
     params.search = trimmedSearch;

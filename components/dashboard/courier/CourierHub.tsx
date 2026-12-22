@@ -109,8 +109,10 @@ const extractFlatMetrics = (
 
 const CourierHub = () => {
   const queryClient = useQueryClient();
+  const todayStr = moment().format("YYYY-MM-DD");
   const [activeTab, setActiveTab] = useState<CourierTab>("overview");
   const [selectedStatus, setSelectedStatus] = useState("pending");
+  const [statsDate, setStatsDate] = useState(todayStr);
   const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(
     null,
   );
@@ -150,8 +152,12 @@ const CourierHub = () => {
   });
 
   const statsQuery = useQuery({
-    queryKey: ["courier-stats"],
-    queryFn: () => getCourierStats(),
+    queryKey: ["courier-stats", statsDate],
+    queryFn: () =>
+      getCourierStats({
+        start_date: statsDate,
+        end_date: statsDate,
+      }),
     enabled: activeTab === "overview",
     retry: false,
   });
@@ -426,9 +432,32 @@ const CourierHub = () => {
           </section>
 
           <section className="bg-base-100 p-5 rounded-box space-y-4">
-            <h2 className="font-bold text-lg">
-              Parcel Statuses & Overall Stats
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold text-lg">
+                Parcel Statuses & Overall Stats
+              </h2>
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  aria-label="Select stats date"
+                  className="input input-bordered input-sm rounded-full"
+                  max={todayStr}
+                  value={statsDate}
+                  onChange={(e) => {
+                    if (e.target.value) setStatsDate(e.target.value);
+                  }}
+                />
+                {statsDate !== todayStr ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-xs rounded-full"
+                    onClick={() => setStatsDate(todayStr)}
+                  >
+                    Today
+                  </button>
+                ) : null}
+              </div>
+            </div>
 
             {parcelStatusesQuery.isLoading || statsQuery.isLoading ? (
               <div className="py-10 text-center">
@@ -462,7 +491,7 @@ const CourierHub = () => {
                 {overallStatsMetrics.length > 0 ? (
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2">
-                      Overall Stats
+                      Stats for {moment(statsDate).format("DD MMM YYYY")}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {overallStatsMetrics.map((m) => (

@@ -237,7 +237,7 @@ const ProductDetailsClient = ({
     if (isOutOfStock) return;
     const added = addToCart(buildCartPayload(), effectiveQuantity);
     if (added) {
-      router.push("/checkout");
+      router.push("/cart/checkout");
     }
   };
 
