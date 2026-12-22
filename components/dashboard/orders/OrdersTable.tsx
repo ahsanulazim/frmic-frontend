@@ -9,8 +9,12 @@ import {
 } from "@tanstack/react-query";
 import moment from "moment";
 import Link from "next/link";
-import { LuEye, LuPencil, LuTrash2 } from "react-icons/lu";
+import { LuEye, LuPencil, LuRefreshCw, LuTrash2, LuTruck } from "react-icons/lu";
 import { toast } from "sonner";
+import {
+  bookOrderWithSteadfast,
+  syncOrderCourierStatus,
+} from "@/api/courier";
 import {
   getAllOrders,
   updateOrderStatus,
@@ -193,6 +197,7 @@ const OrdersTable = ({
               <th>Total</th>
               <th>Payment</th>
               <th>Order Status</th>
+              <th>Courier</th>
               <th>Date</th>
               <th className="text-right">Actions</th>
             </tr>
@@ -206,7 +211,7 @@ const OrdersTable = ({
               <OrdersTableSkeleton ITEMS_PER_PAGE={ITEMS_PER_PAGE} />
             ) : isError ? (
               <tr>
-                <td colSpan={9} className="py-10 text-center">
+                <td colSpan={10} className="py-10 text-center">
                   <div className="space-y-3">
                     <p className="text-error text-sm">
                       {(error as any)?.response?.data?.message ||
@@ -225,7 +230,7 @@ const OrdersTable = ({
             ) : orders.length === 0 ? (
               <tr>
                 <td
-                  colSpan={9}
+                  colSpan={10}
                   className="py-10 text-center text-sm opacity-70"
                 >
                   {search.trim() || status || paymentStatus
@@ -327,6 +332,74 @@ const OrdersTable = ({
                         <option value="delivered">Delivered</option>
                         <option value="cancelled">Cancelled</option>
                       </select>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {order.courier?.consignmentId ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="badge badge-sm badge-outline capitalize">
+                            {(order.courier.status || "booked").replace(
+                              /_/g,
+                              " ",
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs btn-square"
+                            title="Sync Steadfast status"
+                            disabled={isUpdating}
+                            onClick={async () => {
+                              setUpdatingId(order._id);
+                              try {
+                                await syncOrderCourierStatus(order._id);
+                                toast.success("Courier status synced");
+                                queryClient.invalidateQueries({
+                                  queryKey: ["orders"],
+                                });
+                              } catch (err: any) {
+                                toast.error(
+                                  err?.response?.data?.message ||
+                                    "Failed to sync",
+                                );
+                              } finally {
+                                setUpdatingId(null);
+                              }
+                            }}
+                          >
+                            <LuRefreshCw
+                              className={`size-3.5 ${isUpdating ? "animate-spin" : ""}`}
+                            />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-outline btn-primary rounded-full gap-1"
+                          disabled={isUpdating}
+                          onClick={async () => {
+                            setUpdatingId(order._id);
+                            try {
+                              const res = await bookOrderWithSteadfast(
+                                order._id,
+                              );
+                              toast.success(
+                                res.message || "Booked with Steadfast",
+                              );
+                              queryClient.invalidateQueries({
+                                queryKey: ["orders"],
+                              });
+                            } catch (err: any) {
+                              toast.error(
+                                err?.response?.data?.message ||
+                                  "Booking failed",
+                              );
+                            } finally {
+                              setUpdatingId(null);
+                            }
+                          }}
+                        >
+                          <LuTruck className="size-3" /> Send
+                        </button>
+                      )}
                     </td>
                     <td className="whitespace-nowrap text-sm">
                       {formatOrderDate(order.createdAt)}

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LuTrash2, LuX } from "react-icons/lu";
+import { LuTrash2, LuTruck, LuX } from "react-icons/lu";
 import { toast } from "sonner";
+import { bulkBookOrdersWithSteadfast } from "@/api/courier";
 import {
   bulkUpdateOrders,
   type OrderStatus,
@@ -51,9 +52,25 @@ const OrdersBulkBar = ({
     },
   });
 
+  const bulkBookMutation = useMutation({
+    mutationFn: () => bulkBookOrdersWithSteadfast({ orderIds: selectedIds }),
+    onSuccess: (res) => {
+      toast.success(res.message || "Booked selected orders with Steadfast");
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      onClearSelection();
+    },
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to bulk book orders",
+      );
+    },
+  });
+
   if (selectedIds.length === 0) return null;
 
-  const isBusy = bulkUpdateMutation.isPending;
+  const isBusy = bulkUpdateMutation.isPending || bulkBookMutation.isPending;
 
   return (
     <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl">
@@ -113,6 +130,15 @@ const OrdersBulkBar = ({
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
           </select>
+
+          <button
+            type="button"
+            className="btn btn-primary btn-sm rounded-full gap-1.5"
+            disabled={isBusy}
+            onClick={() => bulkBookMutation.mutate()}
+          >
+            <LuTruck /> Send to Steadfast
+          </button>
 
           <button
             type="button"

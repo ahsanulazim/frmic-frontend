@@ -29,6 +29,27 @@ export interface OrderItem {
   lineTotal: number;
 }
 
+export interface OrderCourierTrackingStep {
+  status: string;
+  message: string;
+  updatedAt: string;
+}
+
+export interface OrderCourierInfo {
+  provider: "steadfast";
+  consignmentId?: number;
+  trackingCode?: string;
+  invoice?: string;
+  status?: string;
+  returnStatus?: string;
+  deliveryCharge?: number;
+  codAmount?: number;
+  trackingMessage?: string;
+  bookedAt?: string;
+  lastSyncedAt?: string;
+  trackingHistory?: OrderCourierTrackingStep[];
+}
+
 export interface DashboardOrder {
   _id: string;
   orderNumber: string;
@@ -52,6 +73,7 @@ export interface DashboardOrder {
   taxes: number;
   couponDiscount: number;
   total: number;
+  courier?: OrderCourierInfo;
   createdAt: string;
   updatedAt: string;
 }
@@ -191,5 +213,12 @@ export const adminUpdateOrder = async (
   payload: AdminOrderPayload,
 ): Promise<OrderResponse> => {
   const { data } = await api.patch<OrderResponse>(`/api/orders/${id}`, payload);
+  return data;
+};
+
+export const getMyOrders = async (): Promise<{ orders: DashboardOrder[] }> => {
+  const { data } = await api.get<{ orders: DashboardOrder[] }>(
+    "/api/orders/my-orders",
+  );
   return data;
 };

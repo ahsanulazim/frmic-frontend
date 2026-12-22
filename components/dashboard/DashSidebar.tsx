@@ -5,6 +5,7 @@ import {
   LuNotebookText,
   LuPalette,
   LuSettings2,
+  LuTruck,
   LuUser,
 } from "react-icons/lu";
 import DashBrand from "./DashBrand";
@@ -62,6 +63,17 @@ const DashSidebar = () => {
                   {/* Home icon */}
                   <LuFileBox className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Orders</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
+                  href="/dashboard/courier"
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Courier"
+                >
+                  <LuTruck className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Courier</span>
                 </NavLink>
               </li>
             </ul>

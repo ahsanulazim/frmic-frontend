@@ -22,6 +22,7 @@ import {
   type PaymentStatus,
 } from "@/api/orders";
 import OrderDeleteModal from "./OrderDeleteModal";
+import OrderCourierCard from "./OrderCourierCard";
 
 interface OrderDetailsViewProps {
   orderId: string;
@@ -342,8 +343,10 @@ const OrderDetailsView = ({ orderId }: OrderDetailsViewProps) => {
           </section>
         </div>
 
-        {/* Right: Status Controls + Customer + Addresses */}
+        {/* Right: Courier + Status Controls + Customer + Addresses */}
         <div className="space-y-5">
+          <OrderCourierCard order={order} />
+
           <section className="bg-base-100 p-5 rounded-box space-y-4 print:hidden">
             <h2 className="font-bold text-lg">Update Status</h2>
             <div className="space-y-3">
