@@ -11,17 +11,21 @@ const Dock = () => {
     <div className="dock sticky bottom-0 bg-brand-primary lg:hidden z-20">
       <Link href="/">
         <LuHouse className="size-[1.2em]" />
+        <span className="dock-label">Home</span>
       </Link>
       <button onClick={() => drawerRef.current?.click()}>
         <LuMenu className="size-[1.2em] " />
+        <span className="dock-label">Categories</span>
       </button>
 
       <Link href="/cart">
         <LuShoppingBag className="size-[1.2em]" />
+        <span className="dock-label">Cart</span>
       </Link>
 
       <Link href="/login">
         <LuUser className="size-[1.2em]" />
+        <span className="dock-label">Account</span>
       </Link>
     </div>
   );

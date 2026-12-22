@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   LuBox,
   LuFileBox,
@@ -9,6 +8,9 @@ import {
   LuUser,
 } from "react-icons/lu";
 import DashBrand from "./DashBrand";
+import NavLink from "../layout/NavLink";
+
+const ACTIVE_LINK_CLASS = "menu-active bg-brand-primary text-white";
 
 const DashSidebar = () => {
   return (
@@ -29,15 +31,17 @@ const DashSidebar = () => {
             </h2>
             <ul className="before:hidden ms-0 ps-0">
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard"
+                  exact
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Dashboard"
                 >
                   {/* Home icon */}
                   <LuLayoutDashboard className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Dashboard</span>
-                </Link>
+                </NavLink>
               </li>
             </ul>
           </li>
@@ -49,7 +53,8 @@ const DashSidebar = () => {
             </h2>
             <ul className="before:hidden ms-0 ps-0">
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard/orders"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Orders"
@@ -57,7 +62,7 @@ const DashSidebar = () => {
                   {/* Home icon */}
                   <LuFileBox className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Orders</span>
-                </Link>
+                </NavLink>
               </li>
             </ul>
           </li>
@@ -69,7 +74,8 @@ const DashSidebar = () => {
             </h2>
             <ul className="before:hidden ms-0 ps-0">
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard/products"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Products"
@@ -77,20 +83,22 @@ const DashSidebar = () => {
                   {/* Settings icon */}
                   <LuBox className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Products</span>
-                </Link>
+                </NavLink>
               </li>
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard/attributes"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Attributes"
                 >
                   <LuPalette className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Attributes</span>
-                </Link>
+                </NavLink>
               </li>
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard/categories"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Categories"
@@ -98,7 +106,7 @@ const DashSidebar = () => {
                   {/* Settings icon */}
                   <LuNotebookText className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Categories</span>
-                </Link>
+                </NavLink>
               </li>
             </ul>
           </li>
@@ -109,7 +117,8 @@ const DashSidebar = () => {
             </h2>
             <ul className="before:hidden ms-0 ps-0">
               <li>
-                <Link
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
                   href="/dashboard/users"
                   className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                   data-tip="Users"
@@ -117,7 +126,7 @@ const DashSidebar = () => {
                   {/* Settings icon */}
                   <LuUser className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Users</span>
-                </Link>
+                </NavLink>
               </li>
               <li>
                 <button
