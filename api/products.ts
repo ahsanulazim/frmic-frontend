@@ -51,11 +51,21 @@ export interface GetAllProductsParams {
   status?: ProductStatus | "";
   visibility?: string;
   category?: string;
+  categorySlug?: string;
+  categories?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  availability?: string;
+  attributes?: string;
+  sort?: string;
 }
 
 export interface GetAllProductsResponse {
   products: DashboardProduct[];
   pagination: ProductsPagination;
+  facets?: {
+    maxPrice: number;
+  };
 }
 
 export interface GetProductBySlugResponse {
@@ -216,10 +226,84 @@ export const getAllProducts = async (
         ...(params.status ? { status: params.status } : {}),
         ...(params.visibility ? { visibility: params.visibility } : {}),
         ...(params.category ? { category: params.category } : {}),
+        ...(params.categorySlug ? { categorySlug: params.categorySlug } : {}),
+        ...(params.categories ? { categories: params.categories } : {}),
+        ...(params.minPrice !== undefined ? { minPrice: params.minPrice } : {}),
+        ...(params.maxPrice !== undefined ? { maxPrice: params.maxPrice } : {}),
+        ...(params.availability ? { availability: params.availability } : {}),
+        ...(params.attributes ? { attributes: params.attributes } : {}),
+        ...(params.sort ? { sort: params.sort } : {}),
       },
     },
   );
   return data;
+};
+
+export const getShopProducts = async (
+  params: GetAllProductsParams = {},
+): Promise<GetAllProductsResponse> => {
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "http://localhost:5000";
+
+  const query = new URLSearchParams({
+    page: String(params.page ?? 1),
+    limit: String(params.limit ?? 12),
+    status: params.status || "published",
+    visibility: params.visibility || "public,featured",
+  });
+
+  if (params.search) query.set("search", params.search);
+  if (params.category) query.set("category", params.category);
+  if (params.categorySlug) query.set("categorySlug", params.categorySlug);
+  if (params.categories) query.set("categories", params.categories);
+  if (params.minPrice !== undefined)
+    query.set("minPrice", String(params.minPrice));
+  if (params.maxPrice !== undefined)
+    query.set("maxPrice", String(params.maxPrice));
+  if (params.availability) query.set("availability", params.availability);
+  if (params.attributes) query.set("attributes", params.attributes);
+  if (params.sort) query.set("sort", params.sort);
+
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/products/get-all?${query.toString()}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) {
+      return {
+        products: [],
+        pagination: {
+          page: 1,
+          limit: params.limit ?? 12,
+          totalProducts: 0,
+          totalPages: 1,
+          from: 0,
+          to: 0,
+          hasNextPage: false,
+          hasPrevPage: false,
+        },
+        facets: { maxPrice: 0 },
+      };
+    }
+    return (await res.json()) as GetAllProductsResponse;
+  } catch {
+    return {
+      products: [],
+      pagination: {
+        page: 1,
+        limit: params.limit ?? 12,
+        totalProducts: 0,
+        totalPages: 1,
+        from: 0,
+        to: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+      facets: { maxPrice: 0 },
+    };
+  }
 };
 
 export const getNewArrivalProducts = async (

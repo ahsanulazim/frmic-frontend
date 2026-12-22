@@ -1,6 +1,10 @@
+"use client";
+
 import type { DashboardProduct } from "@/api/products";
+import { useCart } from "@/context/CartProvider";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LuShoppingBag } from "react-icons/lu";
 
 interface ProductCardProps {
@@ -81,12 +85,15 @@ const resolveCardPricing = (product: DashboardProduct) => {
 };
 
 const ProductCard = ({ product }: ProductCardProps) => {
+  const router = useRouter();
+  const { addToCart, openCartDrawer } = useCart();
+
   if (!product) {
     return (
       <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
         <Link href="/shop/category/product" className="relative">
           <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
-            -17%
+            17% off
           </div>
           <Image
             width={600}
@@ -113,7 +120,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <div className="card-actions">
             <Link href="/shop/category/product" className="w-full">
               <button className="btn btn-brand-primary w-full">
-                <LuShoppingBag /> Buy Now
+                <LuShoppingBag /> Add to Cart
               </button>
             </Link>
           </div>
@@ -126,7 +133,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
     product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
   const imageUrl = primaryImage?.url || "/product/Botanical-Art.png";
   const imageAlt = primaryImage?.alt || product.title;
-  const productHref = `/shop/${product.categorySlug}/${product.slug}`;
+  const categorySlug = product.categorySlug || "all";
+  const productHref = `/shop/${categorySlug}/${product.slug}`;
 
   const { regularPrice, effectivePrice, hasDiscount } =
     resolveCardPricing(product);
@@ -135,12 +143,53 @@ const ProductCard = ({ product }: ProductCardProps) => {
       ? Math.round(((regularPrice - effectivePrice) / regularPrice) * 100)
       : 0;
 
+  const isSimpleOutOfStock =
+    !product.hasVariants &&
+    product.trackQuantity !== false &&
+    !product.allowBackorder &&
+    (product.stock ?? 0) <= 0;
+
+  const handleAddToCart = () => {
+    if (product.hasVariants) {
+      router.push(productHref);
+      return;
+    }
+
+    if (isSimpleOutOfStock) return;
+
+    const maxStock =
+      product.trackQuantity === false || product.allowBackorder
+        ? null
+        : (product.stock ?? 0);
+
+    const added = addToCart(
+      {
+        productId: product._id,
+        slug: product.slug,
+        category: product.category,
+        categorySlug,
+        title: product.title,
+        image: imageUrl,
+        sku: product.sku || undefined,
+        unitPrice: effectivePrice,
+        regularPrice,
+        maxStock,
+        freeShipping: product.freeShipping,
+      },
+      1,
+    );
+
+    if (added) {
+      openCartDrawer();
+    }
+  };
+
   return (
     <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
       <Link href={productHref} className="relative">
         {discountPercent > 0 && (
           <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
-            -{discountPercent}%
+            {discountPercent}% off
           </div>
         )}
         <Image
@@ -169,11 +218,15 @@ const ProductCard = ({ product }: ProductCardProps) => {
           )}
         </div>
         <div className="card-actions">
-          <Link href={productHref} className="w-full">
-            <button className="btn btn-brand-primary w-full">
-              <LuShoppingBag /> Buy Now
-            </button>
-          </Link>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isSimpleOutOfStock}
+            className="btn btn-brand-primary w-full disabled:opacity-50"
+          >
+            <LuShoppingBag />
+            {isSimpleOutOfStock ? "Out of Stock" : "Add to Cart"}
+          </button>
         </div>
       </div>
     </div>

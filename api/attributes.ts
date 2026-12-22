@@ -70,3 +70,21 @@ export const addAttributeTerm = async (
 export const deleteAttribute = async (id: string): Promise<void> => {
   await api.delete(`/api/attributes/${id}`);
 };
+
+export const getPublicAttributes = async (): Promise<GlobalAttribute[]> => {
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "http://localhost:5000";
+
+  try {
+    const res = await fetch(`${baseUrl}/api/attributes`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { attributes: GlobalAttribute[] };
+    return data.attributes ?? [];
+  } catch {
+    return [];
+  }
+};
