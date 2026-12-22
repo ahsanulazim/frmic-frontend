@@ -85,11 +85,7 @@ const CartDrawer = () => {
                 </span>
               </div>
               <div className="flex gap-3 items-center">
-                <Link
-                  href="/cart"
-                  onClick={closeCartDrawer}
-                  className="flex-1"
-                >
+                <Link href="/cart" onClick={closeCartDrawer} className="flex-1">
                   <button
                     type="button"
                     className="btn btn-brand-primary w-full"
@@ -98,7 +94,7 @@ const CartDrawer = () => {
                   </button>
                 </Link>
                 <Link
-                  href="/checkout"
+                  href="/cart/checkout"
                   onClick={closeCartDrawer}
                   className="flex-1"
                 >
