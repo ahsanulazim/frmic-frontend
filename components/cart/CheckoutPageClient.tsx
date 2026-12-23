@@ -1,13 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import Select from "react-select";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
-import { LuLogIn, LuShoppingBag } from "react-icons/lu";
+import { LuCheck, LuLogIn, LuMapPin, LuPlus, LuShoppingBag } from "react-icons/lu";
 import { toast } from "sonner";
+import { getMyAddresses, type SavedAddress } from "@/api/users";
 import { api } from "@/axios/axios";
 import { useAuth } from "@/context/AuthProvider";
 import { useCart } from "@/context/CartProvider";
@@ -18,6 +20,7 @@ import {
 import { type CheckoutFormData, checkoutSchema } from "@/schema/checkoutSchema";
 import type { ConfirmedOrder } from "@/types/types";
 import CheckoutSkeleton from "../skeleton/CheckoutSkeleton";
+import CheckoutLoginModal from "./CheckoutLoginModal";
 import { LATEST_CONFIRMED_ORDER_KEY } from "./OrderConfirmedClient";
 import OrderSummary from "./OrderSummary";
 import { getSelectStyles } from "./selectStyles";
@@ -49,6 +52,22 @@ const CheckoutPageClient = () => {
   } = useCart();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
+    string | "new" | null
+  >(null);
+  const hasAutoAppliedAddress = useRef(false);
+
+  const { data: savedAddressesData } = useQuery({
+    queryKey: ["my-addresses"],
+    queryFn: getMyAddresses,
+    enabled: Boolean(user),
+  });
+
+  const savedAddresses = useMemo(
+    () => savedAddressesData?.addresses ?? [],
+    [savedAddressesData?.addresses],
+  );
 
   const shippingFee = hasFreeShipping ? 0 : 0;
   const taxes = 0;
@@ -113,16 +132,50 @@ const CheckoutPageClient = () => {
     );
   }, [selectedBillingDistrict]);
 
-  // Prefill email and name when user is logged in
+  const applySavedAddress = useCallback(
+    (addr: SavedAddress) => {
+      setSelectedSavedAddressId(addr._id);
+      setValue("fullName", addr.fullName, { shouldValidate: true });
+      setValue("companyName", addr.companyName ?? "", { shouldValidate: true });
+      setValue("country", addr.country || "Bangladesh", { shouldValidate: true });
+      setValue("address", addr.address, { shouldValidate: true });
+      setValue("district", addr.district, { shouldValidate: true });
+      setValue("thana", addr.thana ?? "", { shouldValidate: true });
+      setValue("phone", addr.phone, { shouldValidate: true });
+      setValue("email", addr.email, { shouldValidate: true });
+    },
+    [setValue],
+  );
+
+  const handleUseNewAddress = () => {
+    setSelectedSavedAddressId("new");
+    setValue("fullName", user?.displayName?.trim() ?? "");
+    setValue("companyName", "");
+    setValue("country", "Bangladesh");
+    setValue("address", "");
+    setValue("district", "");
+    setValue("thana", "");
+    setValue("phone", "");
+    setValue("email", user?.email ?? "");
+  };
+
+  // Auto-apply first saved address when logged-in user has saved addresses
   useEffect(() => {
-    if (!user) return;
+    if (hasAutoAppliedAddress.current || savedAddresses.length === 0) return;
+    hasAutoAppliedAddress.current = true;
+    applySavedAddress(savedAddresses[0]);
+  }, [savedAddresses, applySavedAddress]);
+
+  // Prefill email and name when user is logged in (and no saved address applied)
+  useEffect(() => {
+    if (!user || selectedSavedAddressId) return;
     if (user.email) {
       setValue("email", user.email, { shouldDirty: false });
     }
     if (user.displayName) {
       setValue("fullName", user.displayName.trim(), { shouldDirty: false });
     }
-  }, [user, setValue]);
+  }, [user, selectedSavedAddressId, setValue]);
 
   const onSubmit: SubmitHandler<CheckoutFormData> = async (data) => {
     if (items.length === 0) {
@@ -281,12 +334,13 @@ const CheckoutPageClient = () => {
                       </p>
                     </div>
                   </div>
-                  <Link
-                    href="/login"
+                  <button
+                    type="button"
+                    onClick={() => setIsLoginModalOpen(true)}
                     className="btn btn-sm btn-brand-primary rounded-full px-5 self-start sm:self-center"
                   >
                     Login
-                  </Link>
+                  </button>
                 </div>
               )}
 
@@ -297,6 +351,75 @@ const CheckoutPageClient = () => {
                 >
                   Billing Details
                 </h2>
+
+                {user && savedAddresses.length > 0 ? (
+                  <div className="mb-6 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold flex items-center gap-1.5">
+                        <LuMapPin className="size-4 text-brand-primary" />
+                        <span>Saved Addresses</span>
+                      </p>
+                      <Link
+                        href="/my-account/manage-address"
+                        className="text-xs font-medium text-brand-primary hover:underline"
+                      >
+                        Manage Addresses
+                      </Link>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {savedAddresses.map((addr) => {
+                        const isSelected = selectedSavedAddressId === addr._id;
+                        return (
+                          <button
+                            key={addr._id}
+                            type="button"
+                            onClick={() => applySavedAddress(addr)}
+                            className={`text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
+                              isSelected
+                                ? "border-brand-primary bg-brand-primary/5"
+                                : "border-base-300 bg-base-100 hover:border-brand-primary/50"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-semibold text-sm text-base-content">
+                                {addr.fullName}
+                              </span>
+                              {isSelected ? (
+                                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-primary text-white">
+                                  <LuCheck className="size-3" />
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className="mt-1 text-xs text-base-content/70 line-clamp-2">
+                              {addr.address}
+                              {addr.thana ? `, ${addr.thana}` : ""},{" "}
+                              {addr.district}
+                            </p>
+                            <p className="mt-1 text-xs text-base-content/60">
+                              {addr.phone}
+                            </p>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        onClick={handleUseNewAddress}
+                        className={`text-left rounded-2xl border border-dashed p-4 transition-colors cursor-pointer flex items-center gap-2.5 ${
+                          selectedSavedAddressId === "new"
+                            ? "border-brand-primary bg-brand-primary/5 text-brand-primary"
+                            : "border-base-300 bg-base-100 text-base-content/75 hover:border-brand-primary/50"
+                        }`}
+                      >
+                        <LuPlus className="size-4 shrink-0" />
+                        <span className="text-sm font-medium">
+                          Use a new address
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="space-y-5">
                   {/* Full Name */}
@@ -758,6 +881,10 @@ const CheckoutPageClient = () => {
           </form>
         )}
       </section>
+      <CheckoutLoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
     </div>
   );
 };

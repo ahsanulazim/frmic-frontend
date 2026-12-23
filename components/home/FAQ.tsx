@@ -1,6 +1,3 @@
-import { LuArrowRight } from "react-icons/lu";
-import ProductCard from "../layout/ProductCard";
-
 const FAQ = () => {
   return (
     <div className="max-w-360 mx-auto p-5">

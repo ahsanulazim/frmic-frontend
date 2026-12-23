@@ -126,3 +126,12 @@
 .embla-thumbs__slide--selected .embla-thumbs__slide__number {
   @apply border-2;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

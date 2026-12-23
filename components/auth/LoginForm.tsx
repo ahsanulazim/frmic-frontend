@@ -25,9 +25,16 @@ import z from "zod";
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-const LoginForm = () => {
+type LoginFormProps = {
+  onSuccess?: (user: UserData) => void;
+  headingId?: string;
+  className?: string;
+};
+
+const LoginForm = ({ onSuccess, headingId, className }: LoginFormProps) => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const router = useRouter();
 
   const {
@@ -44,6 +51,7 @@ const LoginForm = () => {
 
   const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
     setIsLoading(true);
+    setAuthError(null);
     try {
       const cred = await signInWithEmailAndPassword(
         auth,
@@ -53,15 +61,23 @@ const LoginForm = () => {
       await createServerSession(cred.user);
       const { data: meData } = await api.get<{ user: UserData }>("/api/users/me");
       toast.success("Successfully Logged in!");
-      router.replace(getDefaultRouteForRole(meData.user.role));
-      router.refresh();
+      if (onSuccess) {
+        onSuccess(meData.user);
+        router.refresh();
+      } else {
+        router.replace(getDefaultRouteForRole(meData.user.role));
+        router.refresh();
+      }
     } catch (error: any) {
       //console.error(error.code);
-      toast.error(
+      const message =
         error.code === "auth/invalid-credential"
           ? "Email or Password Invalid"
-          : "Cannot Login!",
-      );
+          : "Cannot Login!";
+      setAuthError(message);
+      if (!onSuccess) {
+        toast.error(message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -69,7 +85,10 @@ const LoginForm = () => {
 
   return (
     <form
-      className="fieldset bg-orange-50 border-orange-50 rounded-box max-w-sm w-full border p-5 mx-auto"
+      className={
+        className ??
+        "fieldset bg-orange-50 border-orange-50 rounded-box max-w-sm w-full border p-5 mx-auto"
+      }
       onSubmit={handleSubmit(onSubmit)}
     >
       <div className="flex items-center justify-center">
@@ -86,7 +105,14 @@ const LoginForm = () => {
           Frmic
         </span>
       </div>
-      <h1 className="text-center font-bold text-xl">Sign in</h1>
+      <h1 id={headingId} className="text-center font-bold text-xl">
+        Sign in
+      </h1>
+      {authError && (
+        <div role="alert" className="alert alert-error text-sm py-2.5 mt-1">
+          <span>{authError}</span>
+        </div>
+      )}
       <label className="label">
         Email<span className="text-red-600">*</span>
       </label>

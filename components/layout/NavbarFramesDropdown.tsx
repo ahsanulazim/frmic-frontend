@@ -8,8 +8,6 @@ import { useEffect, useMemo, useRef } from "react";
 
 const ACTIVE_LINK_CLASS = "menu-active bg-brand-primary text-white";
 
-export const instant = false;
-
 const NavbarFramesDropdown = () => {
   const pathname = usePathname();
   const detailsRef = useRef<HTMLDetailsElement>(null);

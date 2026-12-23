@@ -1,11 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
 import Select from "react-select";
 import { toast } from "sonner";
 import { z } from "zod";
+import {
+  addMyAddress,
+  deleteMyAddress,
+  getMyAddresses,
+  updateMyAddress,
+  type SavedAddress,
+} from "@/api/users";
 import { type SelectOption } from "@/components/cart/CheckoutPageClient";
 import { getSelectStyles } from "@/components/cart/selectStyles";
 import { useAuth } from "@/context/AuthProvider";
@@ -20,7 +28,11 @@ const manageAddressSchema = z.object({
     .trim()
     .min(2, "Full name is required")
     .max(120, "Full name is too long"),
-  companyName: z.string().trim().max(100, "Company name is too long").optional(),
+  companyName: z
+    .string()
+    .trim()
+    .max(100, "Company name is too long")
+    .optional(),
   country: z.string().trim().min(1, "Country is required"),
   address: z
     .string()
@@ -39,10 +51,6 @@ const manageAddressSchema = z.object({
 });
 
 type ManageAddressFormData = z.infer<typeof manageAddressSchema>;
-
-interface SavedAddress extends ManageAddressFormData {
-  id: string;
-}
 
 const COUNTRY_OPTIONS: SelectOption[] = [
   { value: "Bangladesh", label: "Bangladesh" },
@@ -64,27 +72,20 @@ const EMPTY_VALUES: ManageAddressFormData = {
   email: "",
 };
 
-const INITIAL_ADDRESSES: SavedAddress[] = [
-  {
-    id: "addr-1",
-    fullName: "Ahsan Habib",
-    companyName: "",
-    country: "Bangladesh",
-    address: "House 12, Road 5, Dhanmondi",
-    district: "Dhaka",
-    thana: "Dhanmondi",
-    phone: "+880 1700-000000",
-    email: "ahsan@example.com",
-  },
-];
-
 const inputBaseClass =
   "input input-bordered w-full rounded-full h-12 px-5 bg-base-100 text-sm focus:outline-none focus:border-brand-primary transition-colors";
 
 const ManageAddressPage = () => {
   const { user } = useAuth();
-  const [addresses, setAddresses] = useState<SavedAddress[]>(INITIAL_ADDRESSES);
+  const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["my-addresses"],
+    queryFn: getMyAddresses,
+  });
+
+  const addresses = data?.addresses ?? [];
 
   const {
     register,
@@ -122,8 +123,61 @@ const ManageAddressPage = () => {
     }
   }, [user, editingId, setValue]);
 
+  const resetToDefault = () => {
+    setEditingId(null);
+    reset({
+      ...EMPTY_VALUES,
+      fullName: user?.displayName?.trim() ?? "",
+      email: user?.email ?? "",
+    });
+  };
+
+  const addMutation = useMutation({
+    mutationFn: addMyAddress,
+    onSuccess: (res) => {
+      queryClient.setQueryData(["my-addresses"], { addresses: res.addresses });
+      resetToDefault();
+      toast.success("New address added.");
+    },
+    onError: () => {
+      toast.error("Could not save address. Please try again.");
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({
+      addressId,
+      payload,
+    }: {
+      addressId: string;
+      payload: ManageAddressFormData;
+    }) => updateMyAddress(addressId, payload),
+    onSuccess: (res) => {
+      queryClient.setQueryData(["my-addresses"], { addresses: res.addresses });
+      resetToDefault();
+      toast.success("Address updated.");
+    },
+    onError: () => {
+      toast.error("Could not update address. Please try again.");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteMyAddress,
+    onSuccess: (res, deletedId) => {
+      queryClient.setQueryData(["my-addresses"], { addresses: res.addresses });
+      if (editingId === deletedId) {
+        resetToDefault();
+      }
+      toast.success("Address removed.");
+    },
+    onError: () => {
+      toast.error("Could not delete address. Please try again.");
+    },
+  });
+
   const handleEdit = (addr: SavedAddress) => {
-    setEditingId(addr.id);
+    setEditingId(addr._id);
     reset({
       fullName: addr.fullName,
       companyName: addr.companyName ?? "",
@@ -136,55 +190,26 @@ const ManageAddressPage = () => {
     });
   };
 
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    reset({
-      ...EMPTY_VALUES,
-      fullName: user?.displayName?.trim() ?? "",
-      email: user?.email ?? "",
-    });
-  };
-
-  const handleDelete = (id: string) => {
-    setAddresses((prev) => prev.filter((item) => item.id !== id));
-    if (editingId === id) {
-      handleCancelEdit();
-    }
-    toast.success("Address removed.");
-  };
-
-  const onSubmit: SubmitHandler<ManageAddressFormData> = (data) => {
+  const onSubmit: SubmitHandler<ManageAddressFormData> = (formData) => {
     if (editingId) {
-      setAddresses((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...data, id: editingId } : item,
-        ),
-      );
-      handleCancelEdit();
-      toast.success("Address updated.");
+      updateMutation.mutate({ addressId: editingId, payload: formData });
       return;
     }
-
-    setAddresses((prev) => [
-      ...prev,
-      { ...data, id: `addr-${Date.now()}` },
-    ]);
-    reset({
-      ...EMPTY_VALUES,
-      fullName: user?.displayName?.trim() ?? "",
-      email: user?.email ?? "",
-    });
-    toast.success("New address added.");
+    addMutation.mutate(formData);
   };
+
+  const isSaving = addMutation.isPending || updateMutation.isPending;
 
   return (
     <div className="space-y-8">
       {/* Saved Addresses List */}
-      {addresses.length > 0 ? (
+      {isLoading ? (
+        <div className="skeleton h-24 w-full rounded-2xl" />
+      ) : addresses.length > 0 ? (
         <div className="rounded-2xl border border-base-200 bg-base-100 divide-y divide-base-200">
           {addresses.map((addr) => (
             <div
-              key={addr.id}
+              key={addr._id}
               className="px-5 py-4 flex flex-wrap items-center justify-between gap-4"
             >
               <div className="space-y-0.5 min-w-0">
@@ -208,8 +233,9 @@ const ManageAddressPage = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(addr.id)}
-                  className="text-error hover:underline cursor-pointer"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => deleteMutation.mutate(addr._id)}
+                  className="text-error hover:underline cursor-pointer disabled:opacity-50"
                 >
                   Delete
                 </button>
@@ -232,7 +258,7 @@ const ManageAddressPage = () => {
           {editingId ? (
             <button
               type="button"
-              onClick={handleCancelEdit}
+              onClick={resetToDefault}
               className="text-sm text-base-content/60 hover:text-base-content cursor-pointer"
             >
               Cancel Edit
@@ -481,9 +507,14 @@ const ManageAddressPage = () => {
         <div className="pt-2">
           <button
             type="submit"
-            className="btn btn-brand-primary rounded-full px-7 font-medium"
+            disabled={isSaving}
+            className={`btn ${isSaving ? "" : "btn-brand-primary"} rounded-full px-7 font-medium`}
           >
-            {editingId ? "Update Address" : "Add Address"}
+            {isSaving
+              ? "Saving..."
+              : editingId
+                ? "Update Address"
+                : "Add Address"}
           </button>
         </div>
       </form>

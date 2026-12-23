@@ -19,6 +19,8 @@ export type UserData = {
   email: string;
   emailVerified: boolean;
   phone?: string;
+  avatar?: string;
+  avatarPublicId?: string;
   role: UserRole;
   createdAt?: string;
   updatedAt?: string;

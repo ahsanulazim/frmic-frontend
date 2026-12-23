@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuChevronRight, LuSearch } from "react-icons/lu";
+import { LuSearch } from "react-icons/lu";
 import CartDrawer from "./CartDrawer";
 import CartDrawerTrigger from "./CartDrawerTrigger";
+import NavbarAccountDropdown from "./NavbarAccountDropdown";
 import NavbarFramesDropdown from "./NavbarFramesDropdown";
 
 const Navbar = () => {
@@ -72,15 +73,12 @@ const Navbar = () => {
             </div>
             <CartDrawer />
           </div>
-
-          <button className="btn btn-ghost btn-circle btn-outline">
-            <LuSearch className="size-5" />
-          </button>
-          <Link href="/login" className="max-sm:hidden">
-            <button className="btn btn-brand-primary rounded-full">
-              Account <LuChevronRight />
+          <div className="tooltip tooltip-bottom" data-tip="Search">
+            <button className="btn btn-ghost btn-circle btn-outline">
+              <LuSearch className="size-5" />
             </button>
-          </Link>
+          </div>
+          <NavbarAccountDropdown />
         </div>
       </nav>
     </header>
