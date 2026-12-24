@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuSearch } from "react-icons/lu";
 import CartDrawer from "./CartDrawer";
 import CartDrawerTrigger from "./CartDrawerTrigger";
 import NavbarAccountDropdown from "./NavbarAccountDropdown";
