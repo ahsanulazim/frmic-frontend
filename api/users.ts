@@ -175,3 +175,33 @@ export const uploadAvatarToCloudinary = async (
     publicId: data.public_id,
   };
 };
+
+export const getMyRecentSearches = async (): Promise<string[]> => {
+  const { data } = await api.get<{ recentSearches: string[] }>(
+    "/api/users/me/recent-searches",
+  );
+  return data.recentSearches ?? [];
+};
+
+export const addMyRecentSearch = async (query: string): Promise<string[]> => {
+  const { data } = await api.post<{ recentSearches: string[] }>(
+    "/api/users/me/recent-searches",
+    { query },
+  );
+  return data.recentSearches ?? [];
+};
+
+export const deleteMyRecentSearch = async (query: string): Promise<string[]> => {
+  const { data } = await api.delete<{ recentSearches: string[] }>(
+    "/api/users/me/recent-searches/item",
+    { params: { query } },
+  );
+  return data.recentSearches ?? [];
+};
+
+export const clearMyRecentSearches = async (): Promise<string[]> => {
+  const { data } = await api.delete<{ recentSearches: string[] }>(
+    "/api/users/me/recent-searches",
+  );
+  return data.recentSearches ?? [];
+};

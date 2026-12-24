@@ -5,6 +5,7 @@ import CartDrawer from "./CartDrawer";
 import CartDrawerTrigger from "./CartDrawerTrigger";
 import NavbarAccountDropdown from "./NavbarAccountDropdown";
 import NavbarFramesDropdown from "./NavbarFramesDropdown";
+import SearchBtn from "./SearchBtn";
 
 const Navbar = () => {
   return (
@@ -74,9 +75,7 @@ const Navbar = () => {
             <CartDrawer />
           </div>
           <div className="tooltip tooltip-bottom" data-tip="Search">
-            <button className="btn btn-ghost btn-circle btn-outline">
-              <LuSearch className="size-5" />
-            </button>
+            <SearchBtn />
           </div>
           <NavbarAccountDropdown />
         </div>

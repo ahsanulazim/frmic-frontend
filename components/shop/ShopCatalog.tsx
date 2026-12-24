@@ -120,6 +120,7 @@ const ShopCatalog = ({
       .filter(Boolean);
   }, [searchParams]);
 
+  const searchQuery = searchParams.get("search")?.trim() || "";
   const sort = searchParams.get("sort") || "default";
   const page = Math.max(Number(searchParams.get("page")) || 1, 1);
 
@@ -152,6 +153,7 @@ const ShopCatalog = ({
           limit: 12,
           status: "published",
           visibility: "public,featured",
+          ...(searchQuery ? { search: searchQuery } : {}),
           ...(categorySlug ? { categorySlug } : {}),
           ...(selectedCategories.length > 0 && showCategoryFilter
             ? { categories: selectedCategories.join(",") }
@@ -194,6 +196,7 @@ const ShopCatalog = ({
     maxPrice,
     selectedAvailability,
     selectedAttributes,
+    searchQuery,
     sort,
     searchParams,
   ]);
@@ -298,6 +301,17 @@ const ShopCatalog = ({
     label: string;
     onRemove: () => void;
   }> = [];
+
+  if (searchQuery) {
+    activeChips.push({
+      key: "search",
+      label: `Search: "${searchQuery}"`,
+      onRemove: () =>
+        updateUrlParams((params) => {
+          params.delete("search");
+        }),
+    });
+  }
 
   if (showCategoryFilter) {
     selectedCategories.forEach((slug) => {

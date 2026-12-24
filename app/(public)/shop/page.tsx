@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 interface ShopPageProps {
   searchParams: Promise<{
     page?: string;
+    search?: string;
     categories?: string;
     minPrice?: string;
     maxPrice?: string;
@@ -26,6 +27,7 @@ interface ShopPageProps {
 const ShopPageContent = async ({ searchParams }: ShopPageProps) => {
   const sp = await searchParams;
   const page = Math.max(Number(sp.page) || 1, 1);
+  const search = sp.search?.trim() || undefined;
 
   const [categories, attributes, initialData] = await Promise.all([
     getPublicCategories({ activeOnly: true, includeCounts: true }),
@@ -35,6 +37,7 @@ const ShopPageContent = async ({ searchParams }: ShopPageProps) => {
       limit: 12,
       status: "published",
       visibility: "public,featured",
+      search,
       categories: sp.categories,
       minPrice: sp.minPrice ? Number(sp.minPrice) : undefined,
       maxPrice: sp.maxPrice ? Number(sp.maxPrice) : undefined,
