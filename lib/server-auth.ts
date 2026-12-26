@@ -1,4 +1,3 @@
-import { api } from "@/axios/axios";
 import type { UserData } from "@/context/UserProvider";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -10,14 +9,23 @@ export async function requireServerUser(): Promise<UserData> {
     redirect("/login");
   }
 
+  const baseUrl =
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    "http://localhost:5000";
+
   let user: UserData | null = null;
   try {
-    const { data } = await api.get<{ user: UserData }>("/api/users/me", {
+    const res = await fetch(`${baseUrl}/api/users/me`, {
       headers: {
         Cookie: `session=${sessionCookie}`,
       },
+      cache: "no-store",
     });
-    user = data.user;
+    if (res.ok) {
+      const data = (await res.json()) as { user: UserData };
+      user = data.user;
+    }
   } catch {
     user = null;
   }
