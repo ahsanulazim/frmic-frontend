@@ -20,7 +20,7 @@ const Footer = async () => {
                 height={60}
               />
               <div>
-                <h1>Frmic</h1>
+                <span>Frmic</span>
                 <p className="text-xs font-light">by Jonaki Digital Studio</p>
               </div>
             </span>
@@ -39,10 +39,9 @@ const Footer = async () => {
           <div>
             <h2>Quick Links</h2>
             <nav>
-              <Link href="#">Shop</Link>
-              <Link href="#">Custom Frames</Link>
-              <Link href="#">Wall Gallery</Link>
+              <Link href="/frames">All Frames</Link>
               <Link href="#">Our Story</Link>
+              <Link href="/blog">Blog</Link>
               <Link href="#">FAQ</Link>
             </nav>
           </div>
@@ -81,6 +80,7 @@ const Footer = async () => {
           alt="leaf"
           width={150}
           height={800}
+          aria-hidden={true}
           className="absolute -bottom-30 -right-5 z-0 pointer-events-none"
         />
       </section>

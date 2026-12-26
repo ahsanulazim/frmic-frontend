@@ -29,7 +29,7 @@ export const productVariantSchema = z.object({
   regularPrice: z.number().min(0, "Price must be 0 or more"),
   salePrice: z.number().min(0, "Sale price must be 0 or more").optional(),
   costPrice: z.number().min(0, "Cost price must be 0 or more").optional(),
-  stock: z.number().int().min(0, "Stock must be 0 or more"),
+  stock: z.number().int().min(0, "Stock must be 0 or more").optional(),
   image: z.string().optional(),
   weightGrams: z.number().min(0).optional(),
   dimensions: z

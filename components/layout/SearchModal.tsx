@@ -53,7 +53,9 @@ const isProductOutOfStock = (product: DashboardProduct): boolean => {
       (v) => v.isActive !== false,
     );
     if (activeVariants.length === 0) return false;
-    return activeVariants.every((v) => (v.stock ?? 0) <= 0);
+    return activeVariants.every(
+      (v) => typeof v.stock === "number" && v.stock <= 0,
+    );
   }
   return (product.stock ?? 0) <= 0;
 };
@@ -206,7 +208,7 @@ const SearchModal = ({ ref, openSignal = 0 }: SearchModalProps) => {
     if (term) persistRecentSearch(term);
     closeModal();
     const categorySlug = product.categorySlug || "all";
-    router.push(`/shop/${categorySlug}/${product.slug}`);
+    router.push(`/frames/${categorySlug}/${product.slug}`);
   };
 
   const navigateToAllResults = (termOverride?: string) => {
@@ -214,7 +216,7 @@ const SearchModal = ({ ref, openSignal = 0 }: SearchModalProps) => {
     if (!term) return;
     persistRecentSearch(term);
     closeModal();
-    router.push(`/shop?search=${encodeURIComponent(term)}`);
+    router.push(`/frames?search=${encodeURIComponent(term)}`);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -369,7 +371,7 @@ const SearchModal = ({ ref, openSignal = 0 }: SearchModalProps) => {
                   primaryImage?.url || "/product/Botanical-Art.png";
                 const imageAlt = primaryImage?.alt || product.title;
                 const categorySlug = product.categorySlug || "all";
-                const productHref = `/shop/${categorySlug}/${product.slug}`;
+                const productHref = `/frames/${categorySlug}/${product.slug}`;
                 const { regularPrice, effectivePrice, hasDiscount } =
                   resolveLowestProductPrice(product);
                 const outOfStock = isProductOutOfStock(product);

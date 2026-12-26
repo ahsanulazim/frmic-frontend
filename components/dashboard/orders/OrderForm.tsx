@@ -25,6 +25,10 @@ import {
   type PaymentStatus,
 } from "@/api/orders";
 import { getAllProducts, type DashboardProduct } from "@/api/products";
+import {
+  computeShippingFee,
+  getPublicShippingConfig,
+} from "@/api/shipping";
 import { getAllUsers, type DashboardUser } from "@/api/users";
 import {
   BANGLADESH_DISTRICTS,
@@ -47,6 +51,8 @@ interface FormOrderItem {
   unitPrice: number;
   quantity: number;
   maxStock?: number;
+  freeShipping?: boolean;
+  weightGrams?: number;
 }
 
 const getItemKey = (productId: string, variantId?: string) =>
@@ -198,6 +204,41 @@ const OrderForm = ({ mode, initialOrder }: OrderFormProps) => {
   const [shippingFee, setShippingFee] = useState<number>(
     initialOrder?.shippingFee ?? 0,
   );
+  const [shippingFeeManual, setShippingFeeManual] = useState(
+    mode === "edit",
+  );
+
+  const { data: shippingConfig } = useQuery({
+    queryKey: ["public-shipping-config"],
+    queryFn: getPublicShippingConfig,
+    staleTime: 60_000,
+  });
+
+  const calculatedShippingFee = useMemo(() => {
+    if (!shippingConfig || !shippingDistrict || items.length === 0) {
+      return null;
+    }
+    return computeShippingFee({
+      district: shippingDistrict,
+      items: items.map((item) => ({
+        quantity: item.quantity,
+        freeShipping: item.freeShipping,
+        weightGrams: item.weightGrams,
+      })),
+      zones: shippingConfig.zones,
+      settings: shippingConfig.settings,
+    }).shippingFee;
+  }, [shippingConfig, shippingDistrict, items]);
+
+  useEffect(() => {
+    if (
+      mode === "create" &&
+      !shippingFeeManual &&
+      calculatedShippingFee !== null
+    ) {
+      setShippingFee(calculatedShippingFee);
+    }
+  }, [mode, shippingFeeManual, calculatedShippingFee]);
   const [couponDiscount, setCouponDiscount] = useState<number>(
     initialOrder?.couponDiscount ?? 0,
   );
@@ -275,6 +316,8 @@ const OrderForm = ({ mode, initialOrder }: OrderFormProps) => {
           unitPrice,
           quantity: 1,
           maxStock,
+          freeShipping: Boolean(product.freeShipping),
+          weightGrams: product.weightGrams ?? 0,
         },
       ]);
     }
@@ -694,7 +737,8 @@ const OrderForm = ({ mode, initialOrder }: OrderFormProps) => {
                             <div className="min-w-0">
                               <div className="font-medium truncate">{opts}</div>
                               <div className="text-[11px] opacity-60">
-                                {variantPickerProduct.trackQuantity === false
+                                {variantPickerProduct.trackQuantity === false ||
+                                typeof variant.stock !== "number"
                                   ? "In stock"
                                   : `Stock: ${variant.stock}`}
                               </div>
@@ -1059,16 +1103,29 @@ const OrderForm = ({ mode, initialOrder }: OrderFormProps) => {
 
             <div className="grid grid-cols-2 gap-3">
               <label className="form-control w-full">
-                <span className="label-text text-xs font-medium mb-1 block">
-                  Shipping Fee (৳)
+                <span className="label-text text-xs font-medium mb-1 flex items-center justify-between">
+                  <span>Shipping Fee (৳)</span>
+                  {calculatedShippingFee !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingFeeManual(false);
+                        setShippingFee(calculatedShippingFee);
+                      }}
+                      className="link link-primary text-[11px] no-underline hover:underline"
+                    >
+                      Auto (৳{calculatedShippingFee})
+                    </button>
+                  )}
                 </span>
                 <input
                   type="number"
                   min={0}
                   value={shippingFee}
-                  onChange={(e) =>
-                    setShippingFee(Math.max(0, Number(e.target.value) || 0))
-                  }
+                  onChange={(e) => {
+                    setShippingFeeManual(true);
+                    setShippingFee(Math.max(0, Number(e.target.value) || 0));
+                  }}
                   className="input input-bordered w-full rounded-full"
                 />
               </label>

@@ -5,7 +5,14 @@ import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
 import { CartProvider } from "@/context/CartProvider";
-import { INDEX_ROBOTS, SITE_NAME } from "@/lib/seo";
+import {
+  DEFAULT_OG_IMAGE,
+  INDEX_ROBOTS,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+} from "@/lib/seo";
 import QueryProvider from "@/query/QueryProvider";
 
 const interTight = Inter_Tight({
@@ -25,18 +32,39 @@ const hindsiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} by Jonaki Digital Studio`,
+    default: SITE_TAGLINE,
     template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Best photo frame and digital art seller in Bangladesh. We deliver our products all over Bangladesh",
+  description: SITE_DESCRIPTION,
   icons: {
     icon: "/brand/favicon.svg",
   },
   applicationName: SITE_NAME,
   creator: SITE_NAME,
   publisher: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: SITE_TAGLINE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1920,
+        height: 1080,
+        alt: `${SITE_NAME} — Framed Art & Wall Decor`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TAGLINE,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
   robots: INDEX_ROBOTS,
 };
 

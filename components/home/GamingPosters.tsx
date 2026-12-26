@@ -1,5 +1,6 @@
 import { LuArrowRight } from "react-icons/lu";
 import ProductCard from "../layout/ProductCard";
+import Link from "next/link";
 
 const GamingPosters = () => {
   return (
@@ -13,9 +14,11 @@ const GamingPosters = () => {
             Frames loved by every gamer!
           </p>
         </div>
-        <button className="btn max-sm:btn-sm btn-ghost">
-          View All Products <LuArrowRight />
-        </button>
+        <Link href="/frames/gaming-posters">
+          <button className="btn max-sm:btn-sm btn-ghost">
+            View All Products <LuArrowRight />
+          </button>
+        </Link>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5 mt-5">
         {Array.from({ length: 5 }).map((_, i) => (

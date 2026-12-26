@@ -41,17 +41,27 @@ const getPrimaryImageUrl = (product: DashboardProduct) => {
 
 const getProductStockInfo = (product: DashboardProduct) => {
   if (!product.trackQuantity) {
-    return { tracked: false, total: 0 };
+    return { tracked: false, hasUnlimited: false, allUnlimited: false, total: 0 };
   }
 
   if (product.hasVariants && product.variants?.length) {
     const activeVariants = product.variants.filter((v) => v.isActive !== false);
     const list = activeVariants.length ? activeVariants : product.variants;
-    const total = list.reduce((sum, v) => sum + (v.stock ?? 0), 0);
-    return { tracked: true, total };
+    const allUnlimited = list.every((v) => typeof v.stock !== "number");
+    const hasUnlimited = list.some((v) => typeof v.stock !== "number");
+    const total = list.reduce(
+      (sum, v) => sum + (typeof v.stock === "number" ? v.stock : 0),
+      0,
+    );
+    return { tracked: true, hasUnlimited, allUnlimited, total };
   }
 
-  return { tracked: true, total: product.stock ?? 0 };
+  return {
+    tracked: true,
+    hasUnlimited: false,
+    allUnlimited: false,
+    total: product.stock ?? 0,
+  };
 };
 
 const renderPrice = (product: DashboardProduct) => {
@@ -253,6 +263,14 @@ const ProductsTable = ({ search = "", status = "" }: ProductsTableProps) => {
                       {!stockInfo.tracked ? (
                         <span className="badge badge-sm badge-ghost">
                           Untracked
+                        </span>
+                      ) : stockInfo.allUnlimited ? (
+                        <span className="badge badge-sm badge-success">
+                          Unlimited
+                        </span>
+                      ) : stockInfo.hasUnlimited ? (
+                        <span className="badge badge-sm badge-success">
+                          {stockInfo.total}+ in stock
                         </span>
                       ) : stockInfo.total <= 0 ? (
                         <span className="badge badge-sm badge-error">

@@ -53,7 +53,7 @@ const CartDrawer = () => {
             <LuShoppingBag className="size-10 opacity-30" />
             <p className="font-bold">Your Cart is Empty!</p>
             <Link
-              href="/shop"
+              href="/frames"
               onClick={closeCartDrawer}
               className="btn btn-sm btn-brand-primary rounded-full"
             >

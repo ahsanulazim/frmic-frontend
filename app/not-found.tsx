@@ -19,7 +19,9 @@ const notFound = () => {
                 Return to Homepage
               </button>
             </Link>
-            <button className="btn btn-outline">Browse All Frames</button>
+            <Link href="/frames">
+              <button className="btn btn-outline">Browse All Frames</button>
+            </Link>
           </div>
         </section>
       </main>

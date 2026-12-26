@@ -59,7 +59,7 @@ const normalizeProductToFormValues = (
     regularPrice: v.regularPrice ?? 0,
     salePrice: v.salePrice ?? undefined,
     costPrice: v.costPrice ?? undefined,
-    stock: v.stock ?? 0,
+    stock: v.stock ?? undefined,
     image: v.image ?? undefined,
     weightGrams: v.weightGrams ?? undefined,
     dimensions: {

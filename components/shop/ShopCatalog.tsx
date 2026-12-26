@@ -405,16 +405,16 @@ const ShopCatalog = ({
             {categorySlug ? (
               <>
                 <Link
-                  href="/shop"
+                  href="/frames"
                   className="hover:text-brand-primary transition"
                 >
-                  Shop
+                  Frames
                 </Link>
                 <span>/</span>
                 <span className="text-brand-primary font-medium">{title}</span>
               </>
             ) : (
-              <span className="text-brand-primary font-medium">Shop</span>
+              <span className="text-brand-primary font-medium">Frames</span>
             )}
           </nav>
         </div>

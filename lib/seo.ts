@@ -1,6 +1,23 @@
 import { Metadata } from "next";
 
 export const SITE_NAME = "Frmic";
+export const SITE_TAGLINE = `${SITE_NAME} by Jonaki Digital Studio`;
+export const SITE_DESCRIPTION =
+  "Best photo frame and digital art seller in Bangladesh. We deliver our products all over Bangladesh.";
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://frmic.com"
+).replace(/\/+$/, "");
+export const DEFAULT_OG_IMAGE = "/images/room.jpeg";
+
+export const toAbsoluteUrl = (pathOrUrl: string): string => {
+  if (!pathOrUrl) return SITE_URL;
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const normalized = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${SITE_URL}${normalized}`;
+};
+
+export const serializeJsonLd = (data: unknown): string =>
+  JSON.stringify(data).replace(/</g, "\\u003c");
 
 export const NOINDEX_ROBOTS: Metadata["robots"] = {
   index: false,

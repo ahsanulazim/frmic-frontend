@@ -28,7 +28,14 @@ export const checkoutSchema = z
       .min(10, "Please enter a valid phone number")
       .max(20, "Phone number is too long")
       .regex(/^[+\d\s()-]+$/, "Phone number contains invalid characters"),
-    email: z.string().trim().email("Please enter a valid email address"),
+    email: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || z.string().email().safeParse(val).success,
+        "Please enter a valid email address",
+      )
+      .optional(),
     deliveryAddressType: z.enum(["same", "different"]),
     billingAddress: alternateAddressSchema.optional(),
   })

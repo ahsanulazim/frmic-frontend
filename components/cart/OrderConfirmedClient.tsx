@@ -114,7 +114,7 @@ const OrderConfirmedClient = () => {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/shop"
+                href="/frames"
                 className="btn btn-brand-primary rounded-full px-7"
               >
                 Continue Shopping
@@ -288,7 +288,7 @@ const OrderConfirmedClient = () => {
             {/* Bottom Actions */}
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
-                href="/shop"
+                href="/frames"
                 className="btn btn-brand-primary rounded-full px-8"
               >
                 Continue Shopping

@@ -10,6 +10,10 @@ import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
 import { LuCheck, LuLogIn, LuMapPin, LuPlus, LuShoppingBag } from "react-icons/lu";
 import { toast } from "sonner";
 import { getMyAddresses, type SavedAddress } from "@/api/users";
+import {
+  computeShippingFee,
+  getPublicShippingConfig,
+} from "@/api/shipping";
 import { api } from "@/axios/axios";
 import { useAuth } from "@/context/AuthProvider";
 import { useCart } from "@/context/CartProvider";
@@ -58,6 +62,12 @@ const CheckoutPageClient = () => {
   >(null);
   const hasAutoAppliedAddress = useRef(false);
 
+  const { data: shippingConfig } = useQuery({
+    queryKey: ["public-shipping-config"],
+    queryFn: getPublicShippingConfig,
+    staleTime: 60_000,
+  });
+
   const { data: savedAddressesData } = useQuery({
     queryKey: ["my-addresses"],
     queryFn: getMyAddresses,
@@ -69,10 +79,8 @@ const CheckoutPageClient = () => {
     [savedAddressesData?.addresses],
   );
 
-  const shippingFee = hasFreeShipping ? 0 : 0;
   const taxes = 0;
   const couponDiscount = 0;
-  const total = Math.max(0, subtotal + shippingFee + taxes - couponDiscount);
 
   const {
     register,
@@ -114,6 +122,36 @@ const CheckoutPageClient = () => {
     name: "billingAddress.district",
   });
 
+  const shippingCalculation = useMemo(() => {
+    if (hasFreeShipping) {
+      return {
+        shippingFee: 0,
+        matchedZoneName: null,
+        estimatedDays: "",
+      };
+    }
+    if (!selectedDistrict || !shippingConfig) {
+      return {
+        shippingFee: 0,
+        matchedZoneName: null,
+        estimatedDays: "",
+      };
+    }
+    return computeShippingFee({
+      district: selectedDistrict,
+      items: items.map((item) => ({
+        quantity: item.quantity,
+        freeShipping: item.freeShipping,
+        weightGrams: item.weightGrams,
+      })),
+      zones: shippingConfig.zones,
+      settings: shippingConfig.settings,
+    });
+  }, [hasFreeShipping, selectedDistrict, shippingConfig, items]);
+
+  const shippingFee = shippingCalculation.shippingFee;
+  const total = Math.max(0, subtotal + shippingFee + taxes - couponDiscount);
+
   const thanaOptions = useMemo<SelectOption[]>(() => {
     if (!selectedDistrict) return [];
     return (BANGLADESH_DISTRICTS[selectedDistrict] ?? []).map((thana) => ({
@@ -142,7 +180,7 @@ const CheckoutPageClient = () => {
       setValue("district", addr.district, { shouldValidate: true });
       setValue("thana", addr.thana ?? "", { shouldValidate: true });
       setValue("phone", addr.phone, { shouldValidate: true });
-      setValue("email", addr.email, { shouldValidate: true });
+      setValue("email", addr.email ?? "", { shouldValidate: true });
     },
     [setValue],
   );
@@ -189,7 +227,7 @@ const CheckoutPageClient = () => {
         customer: {
           fullName: data.fullName,
           companyName: data.companyName || undefined,
-          email: data.email,
+          email: data.email || undefined,
           phone: data.phone,
         },
         shippingAddress: {
@@ -303,7 +341,7 @@ const CheckoutPageClient = () => {
               Add some items to your cart before proceeding to checkout.
             </p>
             <Link
-              href="/shop"
+              href="/frames"
               className="btn btn-brand-primary rounded-full px-8 mt-6"
             >
               Browse Shop
@@ -661,13 +699,13 @@ const CheckoutPageClient = () => {
                     )}
                   </div>
 
-                  {/* Email */}
+                  {/* Email (Optional) */}
                   <div>
                     <label
                       htmlFor="email"
                       className="block text-sm font-semibold mb-2"
                     >
-                      Email <span aria-hidden="true" className="text-red-600">*</span>
+                      Email (Optional)
                     </label>
                     <input
                       id="email"
@@ -876,6 +914,9 @@ const CheckoutPageClient = () => {
               couponDiscount={couponDiscount}
               total={total}
               hasFreeShipping={hasFreeShipping}
+              isDistrictSelected={Boolean(selectedDistrict)}
+              matchedZoneName={shippingCalculation.matchedZoneName}
+              estimatedDays={shippingCalculation.estimatedDays}
               isSubmitting={isSubmitting}
             />
           </form>

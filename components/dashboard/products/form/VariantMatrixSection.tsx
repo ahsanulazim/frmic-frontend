@@ -327,7 +327,7 @@ const VariantMatrixSection = () => {
         options: combo,
         regularPrice: basePrice || 0,
         salePrice: baseSalePrice,
-        stock: 10,
+        stock: undefined,
         image: images[0]?.url || "",
         dimensions: {},
         description: "",
@@ -920,7 +920,10 @@ const VariantMatrixSection = () => {
                                 ৳{(variant.salePrice ?? variant.regularPrice ?? 0).toLocaleString()}
                               </span>
                               <span className="text-xs opacity-70">
-                                Stock: {variant.stock ?? 0}
+                                Stock:{" "}
+                                {typeof variant.stock === "number"
+                                  ? variant.stock
+                                  : "Unlimited"}
                               </span>
                               <button
                                 type="button"
@@ -1077,15 +1080,22 @@ const VariantMatrixSection = () => {
                                 <div>
                                   <label className="label py-1">
                                     <span className="label-text text-xs font-medium">
-                                      Stock *
+                                      Stock
                                     </span>
                                   </label>
                                   <input
                                     type="number"
                                     min={0}
+                                    placeholder="Unlimited"
                                     className="input input-sm input-bordered w-full"
                                     {...register(`variants.${idx}.stock`, {
-                                      valueAsNumber: true,
+                                      setValueAs: (v) =>
+                                        v === "" ||
+                                        v === undefined ||
+                                        v === null ||
+                                        Number.isNaN(Number(v))
+                                          ? undefined
+                                          : Number(v),
                                     })}
                                   />
                                 </div>

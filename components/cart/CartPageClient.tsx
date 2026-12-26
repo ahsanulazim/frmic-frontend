@@ -121,7 +121,7 @@ const CartPageClient = () => {
               yet.
             </p>
             <Link
-              href="/shop"
+              href="/frames"
               className="btn btn-brand-primary rounded-full px-8 mt-6"
             >
               Browse Shop
@@ -145,7 +145,7 @@ const CartPageClient = () => {
                   const variantEntries = Object.entries(
                     item.variantOptions ?? {},
                   );
-                  const productHref = `/shop/${item.categorySlug}/${item.slug}`;
+                  const productHref = `/frames/${item.categorySlug}/${item.slug}`;
                   const lineSubtotal = item.unitPrice * item.quantity;
                   const isAtMaxStock =
                     item.maxStock !== null && item.quantity >= item.maxStock;

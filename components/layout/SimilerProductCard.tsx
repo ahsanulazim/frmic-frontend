@@ -16,7 +16,7 @@ const SimilerProductCard = ({ product }: SimilerProductCardProps) => {
     product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
   const imageUrl = primaryImage?.url || "/product/Botanical-Art.png";
   const imageAlt = primaryImage?.alt || product.title;
-  const productHref = `/shop/${product.categorySlug || "all"}/${product.slug}`;
+  const productHref = `/frames/${product.categorySlug || "all"}/${product.slug}`;
 
   const { regularPrice, effectivePrice, hasDiscount } =
     resolveLowestProductPrice(product);

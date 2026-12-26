@@ -23,6 +23,7 @@ export interface CartItemInput {
   regularPrice: number;
   maxStock: number | null;
   freeShipping?: boolean;
+  weightGrams?: number;
 }
 
 export interface CartItem extends CartItemInput {

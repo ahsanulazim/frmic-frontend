@@ -91,7 +91,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
   if (!product) {
     return (
       <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
-        <Link href="/shop/category/product" className="relative">
+        <Link href="/frames/category/product" className="relative">
           <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
             17% off
           </div>
@@ -104,7 +104,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           />
         </Link>
         <div className="card-body">
-          <Link href="/shop/category/product">
+          <Link href="/frames/category/product">
             <h2 className="card-title text-sm line-clamp-2">
               Lorem ipsum dolor sit amet conse ctetur adipisicing elit.
             </h2>
@@ -118,7 +118,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             </span>
           </div>
           <div className="card-actions">
-            <Link href="/shop/category/product" className="w-full">
+            <Link href="/frames/category/product" className="w-full">
               <button className="btn btn-brand-primary w-full">
                 <LuShoppingBag /> Add to Cart
               </button>
@@ -134,7 +134,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const imageUrl = primaryImage?.url || "/product/Botanical-Art.png";
   const imageAlt = primaryImage?.alt || product.title;
   const categorySlug = product.categorySlug || "all";
-  const productHref = `/shop/${categorySlug}/${product.slug}`;
+  const productHref = `/frames/${categorySlug}/${product.slug}`;
 
   const { regularPrice, effectivePrice, hasDiscount } =
     resolveCardPricing(product);
@@ -175,6 +175,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         regularPrice,
         maxStock,
         freeShipping: product.freeShipping,
+        weightGrams: product.weightGrams ?? 0,
       },
       1,
     );
@@ -195,7 +196,6 @@ const ProductCard = ({ product }: ProductCardProps) => {
         <Image
           width={600}
           height={600}
-          unoptimized
           className="aspect-square object-cover w-full"
           src={imageUrl}
           alt={imageAlt}

@@ -14,7 +14,7 @@ const CartedItem = ({ item }: CartedItemProps) => {
     useCart();
 
   const variantEntries = Object.entries(item.variantOptions ?? {});
-  const productHref = `/shop/${item.categorySlug}/${item.slug}`;
+  const productHref = `/frames/${item.categorySlug}/${item.slug}`;
 
   return (
     <li className="list-row items-center">

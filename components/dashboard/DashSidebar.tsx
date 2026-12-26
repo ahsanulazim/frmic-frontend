@@ -2,6 +2,8 @@ import {
   LuBox,
   LuFileBox,
   LuLayoutDashboard,
+  LuMapPin,
+  LuMessageSquareQuote,
   LuNotebookText,
   LuPalette,
   LuSettings2,
@@ -76,6 +78,17 @@ const DashSidebar = () => {
                   <span className="is-drawer-close:hidden">Courier</span>
                 </NavLink>
               </li>
+              <li>
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
+                  href="/dashboard/shipping"
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Shipping Rates"
+                >
+                  <LuMapPin className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Shipping Rates</span>
+                </NavLink>
+              </li>
             </ul>
           </li>
 
@@ -118,6 +131,17 @@ const DashSidebar = () => {
                   {/* Settings icon */}
                   <LuNotebookText className="my-1.5 inline-block size-4" />
                   <span className="is-drawer-close:hidden">Categories</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
+                  href="/dashboard/reviews"
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Reviews"
+                >
+                  <LuMessageSquareQuote className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Reviews</span>
                 </NavLink>
               </li>
             </ul>

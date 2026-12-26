@@ -54,7 +54,7 @@ const Navbar = () => {
           <ul className="menu menu-horizontal px-1">
             <NavbarFramesDropdown />
             <li>
-              <Link href="#">Blog</Link>
+              <Link href="/blog">Blog</Link>
             </li>
             <li>
               <Link href="#">Contact</Link>

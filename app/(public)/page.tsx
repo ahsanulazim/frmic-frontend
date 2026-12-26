@@ -5,11 +5,128 @@ import Hero from "@/components/home/Hero";
 import NewArrivals from "@/components/home/NewArrivals";
 import OurCategories from "@/components/home/OurCategories";
 import LovelyMarquee from "@/components/layout/LovelyMarquee";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+  serializeJsonLd,
+  toAbsoluteUrl,
+} from "@/lib/seo";
+import type { Metadata } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: SITE_TAGLINE,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: SITE_TAGLINE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    type: "website",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1920,
+        height: 1080,
+        alt: `${SITE_NAME} — Framed Art & Wall Decor`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TAGLINE,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+};
+
+const HOME_FAQS = [
+  {
+    question: "Can I upload my own photo for a custom frame?",
+    answer:
+      'Yes! You can upload your own photo for a custom frame. Click on the "Customize" or "Design Your Own" button on the product page to get started.',
+  },
+  {
+    question: "Can I request a custom frame size?",
+    answer:
+      "Custom sizes may be available depending on the frame design and material. Contact us before placing your order to confirm availability.",
+  },
+  {
+    question: "Can I add custom text, names, or dates?",
+    answer:
+      "Yes! You can add any custom text, names or dates to make it feel more personalized.",
+  },
+  {
+    question: "Will the actual product look exactly like the website images?",
+    answer:
+      "A subtle color difference you may find with the website image but everything else is 100% exact!",
+  },
+  {
+    question: "Do you deliver all over Bangladesh?",
+    answer:
+      "We deliver all over Bangladesh. You can order from anywhere.",
+  },
+  {
+    question: "How long does delivery take?",
+    answer:
+      "Usually it takes 48 hours for Dhaka and 2-3 days for outside Dhaka.",
+  },
+  {
+    question: "How much does shipping cost?",
+    answer:
+      "An 1kg parcel within Dhaka costs 75tk and outside Dhaka it costs 135tk. It may increase according to parcel weight. It will cost 20tk for each additional kg.",
+  },
+];
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: toAbsoluteUrl("/brand/logo.svg"),
+      sameAs: ["https://www.facebook.com/jonakidigitalstudio"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/frames?search={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
 
 const page = () => {
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
+      />
       <section>
         <Hero />
       </section>

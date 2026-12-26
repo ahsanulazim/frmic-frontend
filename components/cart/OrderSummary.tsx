@@ -10,6 +10,9 @@ interface OrderSummaryProps {
   couponDiscount: number;
   total: number;
   hasFreeShipping: boolean;
+  isDistrictSelected?: boolean;
+  matchedZoneName?: string | null;
+  estimatedDays?: string;
   isSubmitting: boolean;
 }
 
@@ -28,6 +31,9 @@ const OrderSummary = ({
   couponDiscount,
   total,
   hasFreeShipping,
+  isDistrictSelected = true,
+  matchedZoneName,
+  estimatedDays,
   isSubmitting,
 }: OrderSummaryProps) => {
   return (
@@ -51,10 +57,25 @@ const OrderSummary = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-base-content/70">Shipping</span>
+            <div>
+              <span className="text-base-content/70">Shipping</span>
+              {!hasFreeShipping &&
+                isDistrictSelected &&
+                (matchedZoneName || estimatedDays) && (
+                  <p className="text-[11px] text-base-content/50">
+                    {[matchedZoneName, estimatedDays]
+                      .filter(Boolean)
+                      .join(" • ")}
+                  </p>
+                )}
+            </div>
             <span className="font-medium">
               {hasFreeShipping ? (
                 <span className="text-success">Free</span>
+              ) : !isDistrictSelected ? (
+                <span className="text-base-content/60 text-xs">
+                  Select district
+                </span>
               ) : (
                 <PriceAmount amount={shippingFee} />
               )}

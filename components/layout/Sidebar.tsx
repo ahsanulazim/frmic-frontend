@@ -65,7 +65,8 @@ const Sidebar = () => {
     retry: false,
   });
 
-  const isShopRoute = pathname === "/shop" || pathname.startsWith("/shop/");
+  const isShopRoute =
+    pathname === "/frames" || pathname.startsWith("/frames/");
   const displayName =
     userData?.name || user?.displayName || user?.email?.split("@")[0] || "User";
   const displayEmail = userData?.email || user?.email || "";
@@ -125,7 +126,7 @@ const Sidebar = () => {
               <ul>
                 <li>
                   <NavLink
-                    href="/shop"
+                    href="/frames"
                     exact
                     activeClassName={ACTIVE_LINK_CLASS}
                     onClick={closeDrawer}
@@ -146,7 +147,7 @@ const Sidebar = () => {
                   sortedCategories.map((category) => (
                     <li key={category._id}>
                       <NavLink
-                        href={`/shop/${category.slug}`}
+                        href={`/frames/${category.slug}`}
                         activeClassName={ACTIVE_LINK_CLASS}
                         onClick={closeDrawer}
                       >

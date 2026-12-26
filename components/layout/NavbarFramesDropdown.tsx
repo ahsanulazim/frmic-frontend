@@ -56,7 +56,8 @@ const NavbarFramesDropdown = () => {
     };
   }, []);
 
-  const isShopRoute = pathname === "/shop" || pathname.startsWith("/shop/");
+  const isShopRoute =
+    pathname === "/frames" || pathname.startsWith("/frames/");
 
   return (
     <li>
@@ -69,7 +70,7 @@ const NavbarFramesDropdown = () => {
         <ul className="bg-base-100 rounded-t-none p-2 w-52 shadow-md z-40">
           <li>
             <NavLink
-              href="/shop"
+              href="/frames"
               exact
               activeClassName={ACTIVE_LINK_CLASS}
               onClick={closeDropdown}
@@ -93,7 +94,7 @@ const NavbarFramesDropdown = () => {
             sortedCategories.map((category) => (
               <li key={category._id}>
                 <NavLink
-                  href={`/shop/${category.slug}`}
+                  href={`/frames/${category.slug}`}
                   activeClassName={ACTIVE_LINK_CLASS}
                   onClick={closeDropdown}
                 >

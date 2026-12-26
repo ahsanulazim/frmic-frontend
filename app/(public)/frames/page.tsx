@@ -2,16 +2,39 @@ import { getPublicAttributes } from "@/api/attributes";
 import { getPublicCategories } from "@/api/categories";
 import { getShopProducts } from "@/api/products";
 import ShopCatalog from "@/components/shop/ShopCatalog";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-interface CategoryPageProps {
-  params: Promise<{
-    category: string;
-  }>;
+export const metadata: Metadata = {
+  title: "Frames",
+  description:
+    "Browse all framed posters, botanical art, and wall decor at Frmic.",
+  alternates: {
+    canonical: "/frames",
+  },
+  openGraph: {
+    title: `Frames | ${SITE_NAME}`,
+    description:
+      "Browse all framed posters, botanical art, and wall decor at Frmic.",
+    url: "/frames",
+    type: "website",
+    images: [{ url: DEFAULT_OG_IMAGE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Frames | ${SITE_NAME}`,
+    description:
+      "Browse all framed posters, botanical art, and wall decor at Frmic.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+};
+
+interface ShopPageProps {
   searchParams: Promise<{
     page?: string;
+    search?: string;
+    categories?: string;
     minPrice?: string;
     maxPrice?: string;
     availability?: string;
@@ -20,46 +43,21 @@ interface CategoryPageProps {
   }>;
 }
 
-export async function generateMetadata({
-  params,
-}: CategoryPageProps): Promise<Metadata> {
-  const { category: categorySlug } = await params;
-  const categories = await getPublicCategories({ activeOnly: true });
-  const matched = categories.find(
-    (c) => c.slug.toLowerCase() === categorySlug.toLowerCase(),
-  );
-
-  if (!matched) {
-    return { title: "Category Not Found | Frmic" };
-  }
-
-  return {
-    title: `${matched.name} | Frmic`,
-    description:
-      matched.description ||
-      `Explore ${matched.name} framed art and posters at Frmic.`,
-  };
-}
-
-const CategoryPageContent = async ({
-  params,
-  searchParams,
-}: CategoryPageProps) => {
-  const [{ category: categorySlug }, sp] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+const ShopPageContent = async ({ searchParams }: ShopPageProps) => {
+  const sp = await searchParams;
   const page = Math.max(Number(sp.page) || 1, 1);
+  const search = sp.search?.trim() || undefined;
 
   const [categories, attributes, initialData] = await Promise.all([
-    getPublicCategories({ activeOnly: true }),
+    getPublicCategories({ activeOnly: true, includeCounts: true }),
     getPublicAttributes(),
     getShopProducts({
       page,
       limit: 12,
       status: "published",
       visibility: "public,featured",
-      categorySlug,
+      search,
+      categories: sp.categories,
       minPrice: sp.minPrice ? Number(sp.minPrice) : undefined,
       maxPrice: sp.maxPrice ? Number(sp.maxPrice) : undefined,
       availability: sp.availability,
@@ -68,19 +66,10 @@ const CategoryPageContent = async ({
     }),
   ]);
 
-  const matchedCategory = categories.find(
-    (c) => c.slug.toLowerCase() === categorySlug.toLowerCase(),
-  );
-
-  if (!matchedCategory) {
-    notFound();
-  }
-
   return (
     <ShopCatalog
-      title={matchedCategory.name}
-      categorySlug={matchedCategory.slug}
-      showCategoryFilter={false}
+      title="Frames"
+      showCategoryFilter={true}
       categories={categories}
       attributes={attributes}
       initialData={initialData}
@@ -88,7 +77,7 @@ const CategoryPageContent = async ({
   );
 };
 
-const CategoryPage = ({ params, searchParams }: CategoryPageProps) => {
+const ShopPage = ({ searchParams }: ShopPageProps) => {
   return (
     <div data-theme="light">
       <Suspense
@@ -103,10 +92,10 @@ const CategoryPage = ({ params, searchParams }: CategoryPageProps) => {
           </div>
         }
       >
-        <CategoryPageContent params={params} searchParams={searchParams} />
+        <ShopPageContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
 };
 
-export default CategoryPage;
+export default ShopPage;

@@ -12,7 +12,7 @@ const NewArrivalsSkeleton = () => (
           Fresh frames just landed
         </p>
       </div>
-      <Link href="/shop" className="btn max-sm:btn-sm btn-ghost">
+      <Link href="/frames" className="btn max-sm:btn-sm btn-ghost">
         View All Products <LuArrowRight />
       </Link>
     </div>
