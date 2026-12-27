@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const FAQ = () => {
   return (
     <div className="max-w-360 mx-auto p-5">
@@ -110,9 +112,12 @@ const FAQ = () => {
                 response.
               </p>
               <div className="card-actions">
-                <button className="btn btn-brand-primary rounded-full">
+                <Link
+                  href="/contact-us"
+                  className="btn btn-brand-primary rounded-full"
+                >
                   Contact Us
-                </button>
+                </Link>
               </div>
             </div>
           </div>

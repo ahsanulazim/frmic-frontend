@@ -1,7 +1,13 @@
 import { currentYear } from "@/logic/currentYear";
 import Image from "next/image";
 import Link from "next/link";
-import { FaFacebook, FaYoutube } from "react-icons/fa6";
+import {
+  FaFacebook,
+  FaLocationDot,
+  FaPhone,
+  FaWhatsapp,
+  FaYoutube,
+} from "react-icons/fa6";
 
 const Footer = async () => {
   return (
@@ -24,12 +30,27 @@ const Footer = async () => {
                 <p className="text-xs font-light">by Jonaki Digital Studio</p>
               </div>
             </span>
+            <address className="not-italic mt-4 space-y-1.5 text-sm opacity-80">
+              <p className="flex items-start gap-2">
+                <FaLocationDot className="size-4 shrink-0 mt-0.5" />
+                <span>14B Tinshed Colony, Mirpur-14, Dhaka-1206</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <FaPhone className="size-3.5 shrink-0" />
+                <a href="tel:+8801711824678" className="hover:opacity-100">
+                  +8801711824678
+                </a>
+              </p>
+            </address>
             <div className="flex items-center gap-4 mt-5">
               <a
                 target="_blank"
                 href="https://www.facebook.com/jonakidigitalstudio"
               >
                 <FaFacebook className="size-6" />
+              </a>
+              <a target="_blank" href="https://wa.me/8801711824678">
+                <FaWhatsapp className="size-6" />
               </a>
               <a target="_blank" href="#">
                 <FaYoutube className="size-6" />
@@ -48,7 +69,7 @@ const Footer = async () => {
           <div>
             <h2>Customer Care</h2>
             <nav>
-              <Link href="#">Contact Us</Link>
+              <Link href="/contact-us">Contact Us</Link>
               <Link href="#">Shipping Policy</Link>
               <Link href="#">Return & Refund</Link>
               <Link href="#">Track Your Order</Link>

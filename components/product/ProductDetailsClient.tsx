@@ -4,6 +4,8 @@ import type { DashboardProduct } from "@/api/products";
 import SimilerProductCard from "@/components/layout/SimilerProductCard";
 import ThumbnailCarousel from "@/components/layout/ThumbnailCarousel";
 import type { EmblaOptionsType } from "embla-carousel";
+import { useEffect, useRef } from "react";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import ProductBreadcrumbs from "./ProductBreadcrumbs";
 import ProductDetailsTabs from "./ProductDetailsTabs";
 import ProductInfoPanel from "./ProductInfoPanel";
@@ -41,6 +43,28 @@ const ProductDetailsClient = ({
   } = useProductDetails(product);
 
   const categoryHref = `/frames/${product.categorySlug || "all"}`;
+  const lastViewedProductIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!product._id || lastViewedProductIdRef.current === product._id) return;
+    lastViewedProductIdRef.current = product._id;
+
+    trackMetaEvent("ViewContent", {
+      content_type: "product",
+      content_ids: [product._id],
+      content_name: product.title,
+      content_category: product.category,
+      currency: "BDT",
+      value: pricing.effectivePrice,
+      contents: [
+        {
+          id: product._id,
+          quantity: 1,
+          item_price: pricing.effectivePrice,
+        },
+      ],
+    });
+  }, [product._id, product.title, product.category, pricing.effectivePrice]);
 
   return (
     <main className="bg-base-100" data-theme="light">

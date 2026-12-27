@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { toast } from "sonner";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 export interface CartItemInput {
   productId: string;
@@ -175,6 +176,23 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         } else {
           toast.success(`Added "${input.title}" to cart.`);
         }
+        const addedQty = Math.max(1, finalQty - existing.quantity);
+        trackMetaEvent("AddToCart", {
+          content_type: "product",
+          content_ids: [input.productId],
+          content_name: input.title,
+          content_category: input.category,
+          currency: "BDT",
+          value: input.unitPrice * addedQty,
+          num_items: addedQty,
+          contents: [
+            {
+              id: input.productId,
+              quantity: addedQty,
+              item_price: input.unitPrice,
+            },
+          ],
+        });
         return true;
       }
 
@@ -192,6 +210,22 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       } else {
         toast.success(`Added "${input.title}" to cart.`);
       }
+      trackMetaEvent("AddToCart", {
+        content_type: "product",
+        content_ids: [input.productId],
+        content_name: input.title,
+        content_category: input.category,
+        currency: "BDT",
+        value: input.unitPrice * initialQty,
+        num_items: initialQty,
+        contents: [
+          {
+            id: input.productId,
+            quantity: initialQty,
+            item_price: input.unitPrice,
+          },
+        ],
+      });
       return true;
     },
     [],

@@ -167,10 +167,14 @@ const Sidebar = () => {
             </Link>
           </li>
           <li>
-            <Link href="#" onClick={closeDrawer}>
+            <NavLink
+              href="/contact-us"
+              activeClassName={ACTIVE_LINK_CLASS}
+              onClick={closeDrawer}
+            >
               <LuPhone className="size-4" />
               Contact
-            </Link>
+            </NavLink>
           </li>
           <li>
             <Link href="#" onClick={closeDrawer}>

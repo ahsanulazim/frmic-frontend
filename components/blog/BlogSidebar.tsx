@@ -1,9 +1,10 @@
 import Link from "next/link";
 import moment from "moment";
-import { LuFileText, LuSearch } from "react-icons/lu";
+import { LuFileText } from "react-icons/lu";
 import type { BlogCategory } from "@/api/blogCategories";
 import type { DashboardBlog } from "@/api/blogs";
 import BlogPromoCard from "./BlogPromoCard";
+import BlogSearchInput from "./BlogSearchInput";
 
 interface BlogSidebarProps {
   categories: BlogCategory[];
@@ -19,31 +20,13 @@ const BlogSidebar = ({
   searchQuery = "",
 }: BlogSidebarProps) => {
   return (
-    <aside className="space-y-7 lg:sticky lg:top-24 col-span-2">
+    <aside className="space-y-7 lg:sticky lg:top-24 lg:col-span-2">
       {/* Search */}
       <div className="space-y-3">
         <h3 className="border-l-2 border-brand-primary pl-2.5 text-sm font-bold tracking-tight">
           Search
         </h3>
-        <form action="/blog" method="GET" className="relative">
-          {activeCategorySlug && (
-            <input type="hidden" name="category" value={activeCategorySlug} />
-          )}
-          <input
-            type="text"
-            name="search"
-            defaultValue={searchQuery}
-            placeholder="Search"
-            className="input input-bordered input-sm w-full pr-9 rounded-lg bg-base-100"
-          />
-          <button
-            type="submit"
-            aria-label="Search blogs"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/60 hover:text-brand-primary"
-          >
-            <LuSearch className="size-4" />
-          </button>
-        </form>
+        <BlogSearchInput searchQuery={searchQuery} />
       </div>
 
       {/* Popular Category */}

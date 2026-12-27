@@ -22,6 +22,11 @@ import {
   DISTRICT_NAMES,
 } from "@/lib/bangladesh-locations";
 import { type CheckoutFormData, checkoutSchema } from "@/schema/checkoutSchema";
+import {
+  generateMetaEventId,
+  getMetaTrackingContext,
+  trackMetaEvent,
+} from "@/lib/metaPixel";
 import type { ConfirmedOrder } from "@/types/types";
 import CheckoutSkeleton from "../skeleton/CheckoutSkeleton";
 import CheckoutLoginModal from "./CheckoutLoginModal";
@@ -61,6 +66,7 @@ const CheckoutPageClient = () => {
     string | "new" | null
   >(null);
   const hasAutoAppliedAddress = useRef(false);
+  const hasTrackedCheckout = useRef(false);
 
   const { data: shippingConfig } = useQuery({
     queryKey: ["public-shipping-config"],
@@ -215,6 +221,25 @@ const CheckoutPageClient = () => {
     }
   }, [user, selectedSavedAddressId, setValue]);
 
+  // Track InitiateCheckout once when cart items are ready
+  useEffect(() => {
+    if (!isHydrated || items.length === 0 || hasTrackedCheckout.current) return;
+    hasTrackedCheckout.current = true;
+
+    trackMetaEvent("InitiateCheckout", {
+      content_type: "product",
+      currency: "BDT",
+      value: subtotal,
+      num_items: totalItems,
+      content_ids: items.map((item) => item.productId),
+      contents: items.map((item) => ({
+        id: item.productId,
+        quantity: item.quantity,
+        item_price: item.unitPrice,
+      })),
+    });
+  }, [isHydrated, items, subtotal, totalItems]);
+
   const onSubmit: SubmitHandler<CheckoutFormData> = async (data) => {
     if (items.length === 0) {
       toast.error("Your cart is empty.");
@@ -223,6 +248,7 @@ const CheckoutPageClient = () => {
 
     setIsSubmitting(true);
     try {
+      const purchaseEventId = generateMetaEventId("purchase");
       const orderPayload = {
         customer: {
           fullName: data.fullName,
@@ -257,17 +283,22 @@ const CheckoutPageClient = () => {
           variantId: item.variantId,
           quantity: item.quantity,
         })),
+        metaTracking: getMetaTrackingContext(purchaseEventId),
       };
 
       const response = await api.post<{
         message: string;
         order?: ConfirmedOrder;
+        metaEventId?: string;
       }>("/api/orders", orderPayload);
 
       if (response.data?.order) {
         sessionStorage.setItem(
           LATEST_CONFIRMED_ORDER_KEY,
-          JSON.stringify(response.data.order),
+          JSON.stringify({
+            ...response.data.order,
+            metaEventId: response.data.metaEventId || purchaseEventId,
+          }),
         );
       }
 

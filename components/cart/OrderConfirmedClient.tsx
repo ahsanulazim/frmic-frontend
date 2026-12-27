@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LuCheck, LuPackageCheck, LuShoppingBag } from "react-icons/lu";
 import { useAuth } from "@/context/AuthProvider";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import type { ConfirmedOrder } from "@/types/types";
+
+type ConfirmedOrderWithMeta = ConfirmedOrder & { metaEventId?: string };
 
 export const LATEST_CONFIRMED_ORDER_KEY = "framic_latest_confirmed_order";
 
@@ -44,9 +47,34 @@ const OrderConfirmedClient = () => {
     try {
       const raw = sessionStorage.getItem(LATEST_CONFIRMED_ORDER_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as ConfirmedOrder;
+        const parsed = JSON.parse(raw) as ConfirmedOrderWithMeta;
         if (parsed && parsed.orderNumber && Array.isArray(parsed.items)) {
           setOrder(parsed);
+
+          const trackedKey = `meta_purchase_tracked_${parsed.orderNumber}`;
+          if (!sessionStorage.getItem(trackedKey)) {
+            sessionStorage.setItem(trackedKey, "1");
+            trackMetaEvent(
+              "Purchase",
+              {
+                currency: "BDT",
+                value: parsed.total,
+                content_type: "product",
+                order_id: parsed.orderNumber,
+                num_items: parsed.totalItems,
+                content_ids: parsed.items.map((item) => item.productId),
+                contents: parsed.items.map((item) => ({
+                  id: item.productId,
+                  quantity: item.quantity,
+                  item_price: item.unitPrice,
+                })),
+              },
+              {
+                eventId: parsed.metaEventId || `purchase_${parsed.orderNumber}`,
+                sendCapi: false,
+              },
+            );
+          }
         }
       }
     } catch {
