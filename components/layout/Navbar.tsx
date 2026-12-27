@@ -37,16 +37,16 @@ const Navbar = () => {
           </div>
           <Link href="/" className="text-xl font-bold">
             <span
-              title="Frmic by Jonaki Studio"
+              title="Framic by Jonaki Studio"
               className="flex items-center gap-1"
             >
               <Image
                 src="/brand/logo.svg"
-                alt="Frmic Logo"
+                alt="Framic Logo"
                 width={30}
                 height={30}
               />
-              Frmic
+              Framic
             </span>
           </Link>
         </div>

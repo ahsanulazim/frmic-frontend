@@ -10,17 +10,17 @@ const Footer = async () => {
         <div className="relative max-w-360 mx-auto px-5 py-10 grid grid-cols-2 lg:grid-cols-4 brand-footer gap-5 z-10">
           <div className="max-sm:col-span-2">
             <span
-              title="Frmic by Jonaki Studio"
+              title="Framic by Jonaki Studio"
               className="flex items-center gap-3 text-3xl font-bold"
             >
               <Image
                 src="/brand/logo-light.svg"
-                alt="Frmic Logo"
+                alt="Framic Logo"
                 width={60}
                 height={60}
               />
               <div>
-                <span>Frmic</span>
+                <span>Framic</span>
                 <p className="text-xs font-light">by Jonaki Digital Studio</p>
               </div>
             </span>

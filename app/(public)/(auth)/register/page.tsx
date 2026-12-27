@@ -7,7 +7,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: {
     default: "Register",
-    template: "%s | Frmic",
+    template: "%s | Framic",
   },
   robots: NOINDEX_ROBOTS,
 };

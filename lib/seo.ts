@@ -1,13 +1,13 @@
 import { Metadata } from "next";
 
-export const SITE_NAME = "Frmic";
+export const SITE_NAME = "Framic";
 export const SITE_TAGLINE = `${SITE_NAME} by Jonaki Digital Studio`;
 export const SITE_DESCRIPTION =
   "Best photo frame and digital art seller in Bangladesh. We deliver our products all over Bangladesh.";
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://frmic.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://framic.studiojonaki.com"
 ).replace(/\/+$/, "");
-export const DEFAULT_OG_IMAGE = "/images/room.jpeg";
+export const DEFAULT_OG_IMAGE = "/brand/framic_og.jpg";
 
 export const toAbsoluteUrl = (pathOrUrl: string): string => {
   if (!pathOrUrl) return SITE_URL;

@@ -13,7 +13,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: {
     default: "My Account",
-    template: "%s | My Account | Frmic",
+    template: "%s | My Account | Framic",
   },
   robots: NOINDEX_ROBOTS,
 };

@@ -84,11 +84,11 @@ const Sidebar = () => {
           >
             <Image
               src="/brand/logo.svg"
-              alt="Frmic Logo"
+              alt="Framic Logo"
               width={28}
               height={28}
             />
-            <span>Frmic</span>
+            <span>Framic</span>
           </Link>
           <button
             type="button"

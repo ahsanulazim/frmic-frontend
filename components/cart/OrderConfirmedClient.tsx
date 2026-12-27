@@ -7,7 +7,7 @@ import { LuCheck, LuPackageCheck, LuShoppingBag } from "react-icons/lu";
 import { useAuth } from "@/context/AuthProvider";
 import type { ConfirmedOrder } from "@/types/types";
 
-export const LATEST_CONFIRMED_ORDER_KEY = "frmic_latest_confirmed_order";
+export const LATEST_CONFIRMED_ORDER_KEY = "framic_latest_confirmed_order";
 
 const formatCurrency = (amount: number) => {
   return Number(amount || 0).toLocaleString("en-US", {

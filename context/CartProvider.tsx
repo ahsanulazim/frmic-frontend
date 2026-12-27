@@ -51,8 +51,8 @@ interface CartContextValue {
   closeCartDrawer: () => void;
 }
 
-const CART_STORAGE_KEY = "frmic_cart_v1";
-const CART_CHANGE_EVENT = "frmic-cart-change";
+const CART_STORAGE_KEY = "framic_cart_v1";
+const CART_CHANGE_EVENT = "framic-cart-change";
 
 const buildCartKey = (productId: string, variantId?: string) =>
   `${productId}::${variantId || "default"}`;

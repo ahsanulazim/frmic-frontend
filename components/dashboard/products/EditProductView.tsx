@@ -22,7 +22,7 @@ const normalizeProductToFormValues = (
   subtitle: product.subtitle ?? "",
   description: product.description ?? "",
   productType: product.productType || "Framed Poster",
-  brand: product.brand ?? "Frmic",
+  brand: product.brand ?? "Framic",
   status: product.status ?? "draft",
   visibility: product.visibility ?? "public",
   isFeatured: Boolean(product.isFeatured),

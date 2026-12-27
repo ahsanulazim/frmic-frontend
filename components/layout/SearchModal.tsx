@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LuArrowRight, LuClock, LuSearch, LuTrash2, LuX } from "react-icons/lu";
 
-const GUEST_RECENT_SEARCHES_KEY = "frmic_recent_searches";
+const GUEST_RECENT_SEARCHES_KEY = "framic_recent_searches";
 const MAX_RECENT_SEARCHES = 8;
 const MODAL_RESULT_LIMIT = 6;
 

@@ -12,7 +12,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: {
     default: "Dashboard",
-    template: "%s | Dashboard | Frmic",
+    template: "%s | Dashboard | Framic",
   },
   robots: NOINDEX_ROBOTS,
 };

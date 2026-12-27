@@ -34,7 +34,7 @@ import InventoryShippingSection from "./InventoryShippingSection";
 import SeoSection from "./SeoSection";
 import SidebarPanel from "./SidebarPanel";
 
-const DRAFT_STORAGE_KEY = "frmic_add_product_draft_v1";
+const DRAFT_STORAGE_KEY = "framic_add_product_draft_v1";
 
 const toSlug = (text: string) =>
   text
@@ -57,7 +57,7 @@ const DEFAULT_VALUES: ProductFormValues = {
   subtitle: "",
   description: "",
   productType: "Framed Poster",
-  brand: "Frmic",
+  brand: "Framic",
   status: "draft",
   visibility: "public",
   isFeatured: false,
@@ -385,7 +385,7 @@ const ProductForm = ({
                     </label>
                     <input
                       type="text"
-                      placeholder="Frmic"
+                      placeholder="Framic"
                       className="input input-sm input-bordered w-full"
                       {...register("brand")}
                     />

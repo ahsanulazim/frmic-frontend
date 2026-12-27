@@ -9,14 +9,14 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Frames",
   description:
-    "Browse all framed posters, botanical art, and wall decor at Frmic.",
+    "Browse all framed posters, botanical art, and wall decor at Framic.",
   alternates: {
     canonical: "/frames",
   },
   openGraph: {
     title: `Frames | ${SITE_NAME}`,
     description:
-      "Browse all framed posters, botanical art, and wall decor at Frmic.",
+      "Browse all framed posters, botanical art, and wall decor at Framic.",
     url: "/frames",
     type: "website",
     images: [{ url: DEFAULT_OG_IMAGE }],
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `Frames | ${SITE_NAME}`,
     description:
-      "Browse all framed posters, botanical art, and wall decor at Frmic.",
+      "Browse all framed posters, botanical art, and wall decor at Framic.",
     images: [DEFAULT_OG_IMAGE],
   },
 };

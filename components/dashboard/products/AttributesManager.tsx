@@ -101,7 +101,7 @@ const AttributesManager = () => {
     setUploadingSwatch(true);
     try {
       const res = await uploadImageToCloudinary(file, {
-        folder: "frmic/attributes",
+        folder: "framic/attributes",
       });
       setTermImageUrl(res.url);
       setTermPublicId(res.publicId);

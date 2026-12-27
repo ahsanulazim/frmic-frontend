@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   const description =
     matched.description ||
-    `Explore ${matched.name} framed art and posters at Frmic.`;
+    `Explore ${matched.name} framed art and posters at Framic.`;
   const imageUrl = matched.image?.url || DEFAULT_OG_IMAGE;
   const canonicalPath = `/frames/${matched.slug}`;
 

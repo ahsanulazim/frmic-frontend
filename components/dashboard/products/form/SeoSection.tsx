@@ -47,7 +47,7 @@ const SeoSection = () => {
             <LuSearch className="w-3.5 h-3.5" /> Search Engine Preview
           </div>
           <p className="text-xs text-success truncate">
-            https://frmic.com/frames/{slug}
+            https://framic.studiojonaki.com/frames/{slug}
           </p>
           <p className="text-base font-medium text-primary line-clamp-1">
             {previewTitle}

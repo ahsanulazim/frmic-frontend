@@ -148,7 +148,7 @@ export const uploadImageToCloudinary = async (
     onProgress?: (percent: number) => void;
   },
 ): Promise<UploadedImageResult> => {
-  const folder = options?.folder ?? "frmic/products";
+  const folder = options?.folder ?? "framic/products";
   const shouldCompress = options?.compress ?? true;
 
   const fileToUpload = shouldCompress ? await compressImageToWebP(file) : file;

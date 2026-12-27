@@ -71,7 +71,7 @@ export const productFormSchema = z
       .default(""),
     description: z.string().optional().default(""),
     productType: z.string().trim().min(1).default("Framed Poster"),
-    brand: z.string().trim().optional().default("Frmic"),
+    brand: z.string().trim().optional().default("Framic"),
 
     status: z
       .enum(["draft", "published", "scheduled", "archived"])

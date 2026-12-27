@@ -45,7 +45,7 @@ export async function generateMetadata({
   const description =
     product.seo?.metaDescription ||
     product.subtitle ||
-    `Buy ${product.title} at Frmic. Available in ${product.category}.`;
+    `Buy ${product.title} at Framic. Available in ${product.category}.`;
   const canonicalPath = `/frames/${product.categorySlug || "all"}/${product.slug}`;
 
   return {

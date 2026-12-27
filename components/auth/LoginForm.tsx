@@ -93,16 +93,16 @@ const LoginForm = ({ onSuccess, headingId, className }: LoginFormProps) => {
     >
       <div className="flex items-center justify-center">
         <span
-          title="Frmic by Jonaki Studio"
+          title="Framic by Jonaki Studio"
           className="flex items-center gap-1.5 text-3xl font-bold"
         >
           <Image
             src="/brand/logo.svg"
-            alt="Frmic Logo"
+            alt="Framic Logo"
             width={50}
             height={50}
           />
-          Frmic
+          Framic
         </span>
       </div>
       <h1 id={headingId} className="text-center font-bold text-xl">

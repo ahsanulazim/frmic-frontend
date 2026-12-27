@@ -107,7 +107,7 @@ const RichTextEditor = ({
     setIsUploadingImage(true);
     try {
       const uploaded = await uploadImageToCloudinary(file, {
-        folder: "frmic/products/description",
+        folder: "framic/products/description",
       });
       editor
         .chain()

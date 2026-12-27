@@ -14,12 +14,12 @@ const DashBrand = () => {
     >
       <Image
         src={isDark ? "/brand/logo-light.svg" : "/brand/logo.svg"}
-        alt="Frmic Logo"
+        alt="Framic Logo"
         width={35}
         height={35}
       />
       <div className="is-drawer-close:hidden leading-tight">
-        <p className="font-bold text-sm">Frmic</p>
+        <p className="font-bold text-sm">Framic</p>
         <p className="text-[10px] opacity-60">by Jonaki Digital Studio</p>
       </div>
     </Link>

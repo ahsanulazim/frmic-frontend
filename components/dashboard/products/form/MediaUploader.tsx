@@ -90,7 +90,7 @@ const MediaUploader = ({
 
       try {
         const result = await uploadImageToCloudinary(file, {
-          folder: "frmic/products",
+          folder: "framic/products",
           compress: compressWebP,
           onProgress: (pct) => {
             setUploadingFiles((prev) =>

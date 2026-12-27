@@ -258,7 +258,7 @@ const VariantMatrixSection = () => {
     setUploadingTermIdx(optIdx);
     try {
       const res = await uploadImageToCloudinary(file, {
-        folder: "frmic/attributes",
+        folder: "framic/attributes",
       });
       setQuickTermImage((prev) => ({ ...prev, [optIdx]: res.url }));
       toast.success("Swatch image uploaded");
