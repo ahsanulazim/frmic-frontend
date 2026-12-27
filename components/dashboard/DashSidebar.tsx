@@ -1,6 +1,8 @@
 import {
   LuBox,
   LuFileBox,
+  LuFileText,
+  LuFolderTree,
   LuLayoutDashboard,
   LuMapPin,
   LuMessageSquareQuote,
@@ -17,7 +19,7 @@ const ACTIVE_LINK_CLASS = "menu-active bg-brand-primary text-white";
 
 const DashSidebar = () => {
   return (
-    <aside className="drawer-side is-drawer-close:overflow-visible">
+    <aside className="drawer-side z-40 is-drawer-close:overflow-visible">
       <label
         htmlFor="my-drawer-4"
         aria-label="close sidebar"
@@ -146,6 +148,38 @@ const DashSidebar = () => {
               </li>
             </ul>
           </li>
+          {/* List item */}
+          <li>
+            <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">
+              Content
+            </h2>
+            <ul className="before:hidden ms-0 ps-0">
+              <li>
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
+                  href="/dashboard/blogs"
+                  exact
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Blogs"
+                >
+                  <LuFileText className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Blogs</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  activeClassName={ACTIVE_LINK_CLASS}
+                  href="/dashboard/blogs/categories"
+                  className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                  data-tip="Blog Categories"
+                >
+                  <LuFolderTree className="my-1.5 inline-block size-4" />
+                  <span className="is-drawer-close:hidden">Blog Categories</span>
+                </NavLink>
+              </li>
+            </ul>
+          </li>
+
           {/* List item */}
           <li>
             <h2 className="menu-title text-[10px] uppercase tracking-wider is-drawer-close:hidden">

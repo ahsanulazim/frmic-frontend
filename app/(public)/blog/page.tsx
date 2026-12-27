@@ -23,9 +23,7 @@ const page = () => {
       </section>
       <section className="max-w-360 mx-auto px-5 py-10 sm:py-14">
         <div className="text-center">
-          <p className="text-[10px] sm:text-sm opacity-70 text-balance">
-            News and Blogs
-          </p>
+          <p className="text-sm opacity-70 text-balance">News and Blogs</p>
           <h2
             id="our-categories-heading"
             className="text-xl sm:text-3xl font-bold mt-1"

@@ -30,12 +30,14 @@ interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  uploadFolder?: string;
 }
 
 const RichTextEditor = ({
   value,
   onChange,
   placeholder = "Write detailed product description, frame material, paper quality, care instructions...",
+  uploadFolder = "framic/products/description",
 }: RichTextEditorProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -107,7 +109,7 @@ const RichTextEditor = ({
     setIsUploadingImage(true);
     try {
       const uploaded = await uploadImageToCloudinary(file, {
-        folder: "framic/products/description",
+        folder: uploadFolder,
       });
       editor
         .chain()
