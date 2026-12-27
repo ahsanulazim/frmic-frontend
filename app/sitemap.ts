@@ -1,4 +1,5 @@
 import { getPublicCategories } from "@/api/categories";
+import { getPublicBlogs, type DashboardBlog } from "@/api/blogs";
 import { getShopProducts, type DashboardProduct } from "@/api/products";
 import { SITE_URL } from "@/lib/seo";
 import type { MetadataRoute } from "next";
@@ -25,12 +26,30 @@ async function getAllPublishedProducts(): Promise<DashboardProduct[]> {
   return collected;
 }
 
+async function getAllPublishedBlogs(): Promise<DashboardBlog[]> {
+  const collected: DashboardBlog[] = [];
+  let page = 1;
+  let totalPages = 1;
+  const maxPages = 50;
+
+  do {
+    const res = await getPublicBlogs({ page, limit: 50 });
+    if (!res.blogs.length) break;
+    collected.push(...res.blogs);
+    totalPages = Math.min(res.pagination?.totalPages ?? 1, maxPages);
+    page += 1;
+  } while (page <= totalPages);
+
+  return collected;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  const [categories, products] = await Promise.all([
+  const [categories, products, blogs] = await Promise.all([
     getPublicCategories({ activeOnly: true }),
     getAllPublishedProducts(),
+    getAllPublishedBlogs(),
   ]);
 
   const staticEntries: MetadataRoute.Sitemap = [
@@ -45,6 +64,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/blog`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.8,
     },
   ];
 
@@ -66,5 +91,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  return [...staticEntries, ...categoryEntries, ...productEntries];
+  const blogEntries: MetadataRoute.Sitemap = blogs
+    .filter((blog) => Boolean(blog.slug))
+    .map((blog) => ({
+      url: `${SITE_URL}/blog/${blog.slug}`,
+      lastModified: blog.updatedAt ? new Date(blog.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+
+  return [...staticEntries, ...categoryEntries, ...productEntries, ...blogEntries];
 }

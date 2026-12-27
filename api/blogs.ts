@@ -111,3 +111,69 @@ export const updateBlog = async (
 export const deleteBlog = async (id: string): Promise<void> => {
   await api.delete(`/api/blogs/${id}`);
 };
+
+const getServerBaseUrl = () =>
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_SERVER_URL ||
+  "http://localhost:5000";
+
+export interface PublicBlogsResponse {
+  blogs: DashboardBlog[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export const getPublicBlogs = async (params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+}): Promise<PublicBlogsResponse> => {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.search) query.set("search", params.search);
+  if (params?.category) query.set("category", params.category);
+
+  try {
+    const qs = query.toString();
+    const res = await fetch(
+      `${getServerBaseUrl()}/api/blogs${qs ? `?${qs}` : ""}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) {
+      return {
+        blogs: [],
+        pagination: { page: 1, limit: 6, total: 0, totalPages: 1 },
+      };
+    }
+    return (await res.json()) as PublicBlogsResponse;
+  } catch {
+    return {
+      blogs: [],
+      pagination: { page: 1, limit: 6, total: 0, totalPages: 1 },
+    };
+  }
+};
+
+export const getPublicBlogBySlug = async (
+  slug: string,
+): Promise<{ blog: DashboardBlog; relatedBlogs: DashboardBlog[] } | null> => {
+  try {
+    const res = await fetch(
+      `${getServerBaseUrl()}/api/blogs/${encodeURIComponent(slug)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as {
+      blog: DashboardBlog;
+      relatedBlogs: DashboardBlog[];
+    };
+  } catch {
+    return null;
+  }
+};
