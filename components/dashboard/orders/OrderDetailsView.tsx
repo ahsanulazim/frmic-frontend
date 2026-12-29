@@ -29,10 +29,10 @@ interface OrderDetailsViewProps {
 }
 
 const ORDER_STATUS_BADGES: Record<OrderStatus, string> = {
-  pending: "badge-warning",
-  confirmed: "badge-info",
-  processing: "badge-primary",
-  shipped: "badge-secondary",
+  order_placed: "badge-warning",
+  accepted: "badge-info",
+  in_progress: "badge-primary",
+  on_the_way: "badge-secondary",
   delivered: "badge-success",
   cancelled: "badge-error",
 };
@@ -364,10 +364,10 @@ const OrderDetailsView = ({ orderId }: OrderDetailsViewProps) => {
                     })
                   }
                 >
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="processing">Processing</option>
-                  <option value="shipped">Shipped</option>
+                  <option value="order_placed">Order Placed</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="on_the_way">On the Way</option>
                   <option value="delivered">Delivered</option>
                   <option value="cancelled">Cancelled</option>
                 </select>

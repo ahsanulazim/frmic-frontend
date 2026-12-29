@@ -36,10 +36,10 @@ interface OrdersTableProps {
 const ITEMS_PER_PAGE = 10;
 
 const ORDER_STATUS_SELECT_CLASSES: Record<OrderStatus, string> = {
-  pending: "select-warning",
-  confirmed: "select-info",
-  processing: "select-primary",
-  shipped: "select-secondary",
+  order_placed: "select-warning",
+  accepted: "select-info",
+  in_progress: "select-primary",
+  on_the_way: "select-secondary",
   delivered: "select-success",
   cancelled: "select-error",
 };
@@ -325,10 +325,10 @@ const OrdersTable = ({
                           })
                         }
                       >
-                        <option value="pending">Pending</option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
+                        <option value="order_placed">Order Placed</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="on_the_way">On the Way</option>
                         <option value="delivered">Delivered</option>
                         <option value="cancelled">Cancelled</option>
                       </select>

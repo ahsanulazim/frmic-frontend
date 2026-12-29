@@ -75,7 +75,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${interTight.variable} ${manrope.variable} ${hindsiliguri.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-manrope">
+      <body
+        className="min-h-full flex flex-col font-manrope"
+        data-themme="light"
+      >
         <QueryProvider>
           <AuthProvider>
             <CartProvider>

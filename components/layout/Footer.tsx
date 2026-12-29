@@ -72,7 +72,7 @@ const Footer = async () => {
               <Link href="/contact-us">Contact Us</Link>
               <Link href="#">Shipping Policy</Link>
               <Link href="#">Return & Refund</Link>
-              <Link href="#">Track Your Order</Link>
+              <Link href="/track-your-order">Track Your Order</Link>
               <Link href="#">Terms & Conditions</Link>
             </nav>
           </div>

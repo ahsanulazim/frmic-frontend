@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -109,6 +109,7 @@ const ProductForm = ({
     "idle" | "checking" | "available" | "taken"
   >("idle");
   const [draftRestored, setDraftRestored] = useState(false);
+  const skipDraftSaveRef = useRef(false);
 
   const methods = useForm<ProductFormValues, unknown, ProductFormOutput>({
     resolver: zodResolver(productFormSchema),
@@ -155,6 +156,7 @@ const ProductForm = ({
   useEffect(() => {
     if (mode !== "create") return;
     const subscription = watch((values) => {
+      if (skipDraftSaveRef.current) return;
       try {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(values));
       } catch {
@@ -211,7 +213,11 @@ const ProductForm = ({
     onSuccess: (res) => {
       toast.success(res.message || "Product saved successfully");
       if (mode === "create") {
+        skipDraftSaveRef.current = true;
         localStorage.removeItem(DRAFT_STORAGE_KEY);
+        reset(DEFAULT_VALUES);
+        setSlugManuallyEdited(false);
+        setDraftRestored(false);
       }
       queryClient.invalidateQueries({ queryKey: ["products"] });
       if (mode === "edit" && productId) {

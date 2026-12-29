@@ -1,6 +1,7 @@
 "use client";
 
 import type { ProductCategory } from "@/api/categories";
+import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +12,13 @@ interface OurCategoriesCarouselProps {
 }
 
 const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    containScroll: "trimSnaps",
+    slidesToScroll: "auto",
+    dragFree: true,
+  });
+
   const prevBtnRef = useRef<HTMLButtonElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -19,11 +26,10 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
   const [canScrollNext, setCanScrollNext] = useState(false);
 
   const updateScrollButtons = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
+    if (!emblaApi) return;
 
-    const prev = el.scrollLeft > 2;
-    const next = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    const prev = emblaApi.canScrollPrev();
+    const next = emblaApi.canScrollNext();
 
     if (!prev && document.activeElement === prevBtnRef.current && next) {
       nextBtnRef.current?.focus();
@@ -33,46 +39,24 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
 
     setCanScrollPrev(prev);
     setCanScrollNext(next);
-  }, []);
+  }, [emblaApi]);
 
   useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        updateScrollButtons();
-      });
-    };
-
-    updateScrollButtons();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateScrollButtons);
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateScrollButtons);
-    };
-  }, [updateScrollButtons, categories.length]);
-
-  const scrollByStep = (direction: "prev" | "next") => {
-    const el = trackRef.current;
-    if (!el) return;
+    if (!emblaApi) return;
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const distance = Math.max(el.clientWidth * 0.75, 240);
 
-    el.scrollBy({
-      left: direction === "next" ? distance : -distance,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  };
+    emblaApi.on("select", updateScrollButtons);
+    emblaApi.on("reInit", updateScrollButtons);
+    emblaApi.reInit(prefersReducedMotion ? { duration: 0 } : undefined);
+
+    return () => {
+      emblaApi.off("select", updateScrollButtons);
+      emblaApi.off("reInit", updateScrollButtons);
+    };
+  }, [emblaApi, updateScrollButtons, categories.length]);
 
   const maskImage =
     canScrollPrev && canScrollNext
@@ -89,7 +73,7 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
         <button
           ref={prevBtnRef}
           type="button"
-          onClick={() => scrollByStep("prev")}
+          onClick={() => emblaApi?.scrollPrev()}
           aria-label="Previous categories"
           aria-hidden={!canScrollPrev}
           tabIndex={canScrollPrev ? 0 : -1}
@@ -105,7 +89,7 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
         <button
           ref={nextBtnRef}
           type="button"
-          onClick={() => scrollByStep("next")}
+          onClick={() => emblaApi?.scrollNext()}
           aria-label="Next categories"
           aria-hidden={!canScrollNext}
           tabIndex={canScrollNext ? 0 : -1}
@@ -120,38 +104,40 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
       </div>
 
       <div
-        ref={trackRef}
+        ref={emblaRef}
         style={{ maskImage, WebkitMaskImage: maskImage }}
-        className="flex gap-5 sm:gap-7 lg:gap-8 overflow-x-auto snap-x snap-mandatory overscroll-x-contain touch-pan-x scrollbar-none [&::-webkit-scrollbar]:hidden"
+        className="overflow-hidden"
       >
-        {categories.map((category) => (
-          <Link
-            key={category._id}
-            href={`/frames/${category.slug}`}
-            className="group flex flex-col items-center shrink-0 w-36 sm:w-44 md:w-48 lg:w-56 snap-start rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
-          >
-            <div className="w-full aspect-square rounded-full overflow-hidden bg-base-200 flex items-center justify-center">
-              {category.image?.url ? (
-                <Image
-                  src={category.image.url}
-                  alt={category.name}
-                  width={400}
-                  height={400}
-                  unoptimized
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                />
-              ) : (
-                <LuImage
-                  className="size-10 text-base-content/30"
-                  aria-hidden="true"
-                />
-              )}
-            </div>
-            <span className="mt-3 sm:mt-4 text-center text-sm sm:text-base font-medium text-base-content group-hover:text-brand-primary transition-colors text-balance">
-              {category.name}
-            </span>
-          </Link>
-        ))}
+        <div className="flex gap-5 sm:gap-7 lg:gap-8 touch-pan-y">
+          {categories.map((category) => (
+            <Link
+              key={category._id}
+              href={`/frames/${category.slug}`}
+              className="group flex flex-col items-center shrink-0 w-36 sm:w-44 md:w-48 lg:w-56 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
+            >
+              <div className="w-full aspect-square rounded-full overflow-hidden bg-base-200 flex items-center justify-center">
+                {category.image?.url ? (
+                  <Image
+                    src={category.image.url}
+                    alt={category.name}
+                    width={400}
+                    height={400}
+                    unoptimized
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                ) : (
+                  <LuImage
+                    className="size-10 text-base-content/30"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <span className="mt-3 sm:mt-4 text-center text-sm sm:text-base font-medium text-base-content group-hover:text-brand-primary transition-colors text-balance">
+                {category.name}
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

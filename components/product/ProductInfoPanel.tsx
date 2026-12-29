@@ -122,9 +122,7 @@ const ProductInfoPanel = ({
         <div className="join border border-base-300 rounded-box bg-base-100 max-[390px]:self-start">
           <button
             type="button"
-            onClick={() =>
-              onQuantityChange(Math.max(1, effectiveQuantity - 1))
-            }
+            onClick={() => onQuantityChange(Math.max(1, effectiveQuantity - 1))}
             disabled={effectiveQuantity <= 1 || isOutOfStock}
             className="btn btn-sm btn-ghost join-item"
             aria-label="Decrease quantity"
@@ -237,7 +235,7 @@ const ProductInfoPanel = ({
               <FaFacebookMessenger className="xl:size-4" />
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+              href={`https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-square rounded-box lg:btn-sm"

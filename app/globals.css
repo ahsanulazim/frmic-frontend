@@ -135,3 +135,29 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+@keyframes track-flow {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-track-flow {
+  animation: track-flow 1.6s ease-in-out infinite;
+}
+
+@keyframes track-flow-y {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+.animate-track-flow-y {
+  animation: track-flow-y 1.6s ease-in-out infinite;
+}

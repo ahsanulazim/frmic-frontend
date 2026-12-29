@@ -28,7 +28,7 @@ const ProductDetailsTabs = ({
   );
 
   return (
-    <div className="tabs max-xs:tabs-sm tabs-border">
+    <div className="tabs max-xs:tabs-sm tabs-lg tabs-border">
       <input
         type="radio"
         name="product_detail_tabs"

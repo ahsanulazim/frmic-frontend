@@ -186,7 +186,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
   };
 
   return (
-    <div className="card max-lg:card-sm bg-base-100 overflow-hidden">
+    <div className="card max-lg:card-sm bg-base-100 overflow-hidden shadow-sm hover:shadow-lg">
       <Link href={productHref} className="relative">
         {discountPercent > 0 && (
           <div className="badge badge-sm absolute top-2 left-2 bg-brand-primary border-brand-primary text-white">
@@ -201,21 +201,23 @@ const ProductCard = ({ product }: ProductCardProps) => {
           alt={imageAlt}
         />
       </Link>
-      <div className="card-body">
-        <Link href={productHref}>
-          <h2 className="card-title text-sm line-clamp-2">{product.title}</h2>
-        </Link>
-        <div className="space-x-3">
-          <span className="text-lg font-bold font-inter-tight text-brand-primary">
-            <span className="font-hind-siliguri">৳</span>
-            {effectivePrice}
-          </span>
-          {hasDiscount && (
-            <span className="font-inter-tight line-through opacity-70">
+      <div className="card-body justify-between">
+        <div>
+          <Link href={productHref}>
+            <h2 className="card-title text-sm line-clamp-2">{product.title}</h2>
+          </Link>
+          <div className="space-x-3">
+            <span className="text-lg font-bold font-inter-tight text-brand-primary">
               <span className="font-hind-siliguri">৳</span>
-              {regularPrice}
+              {effectivePrice}
             </span>
-          )}
+            {hasDiscount && (
+              <span className="font-inter-tight line-through opacity-70">
+                <span className="font-hind-siliguri">৳</span>
+                {regularPrice}
+              </span>
+            )}
+          </div>
         </div>
         <div className="card-actions">
           <button

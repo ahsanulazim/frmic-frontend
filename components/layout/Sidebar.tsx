@@ -65,8 +65,7 @@ const Sidebar = () => {
     retry: false,
   });
 
-  const isShopRoute =
-    pathname === "/frames" || pathname.startsWith("/frames/");
+  const isShopRoute = pathname === "/frames" || pathname.startsWith("/frames/");
   const displayName =
     userData?.name || user?.displayName || user?.email?.split("@")[0] || "User";
   const displayEmail = userData?.email || user?.email || "";
@@ -121,7 +120,7 @@ const Sidebar = () => {
                 }
               >
                 <LuShoppingBag className="size-4" />
-                Shop
+                Frames
               </summary>
               <ul>
                 <li>
@@ -161,7 +160,7 @@ const Sidebar = () => {
           </li>
 
           <li>
-            <Link href="#" onClick={closeDrawer}>
+            <Link href="/blog" onClick={closeDrawer}>
               <LuNewspaper className="size-4" />
               Blog
             </Link>

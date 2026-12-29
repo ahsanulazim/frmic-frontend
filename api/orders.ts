@@ -1,12 +1,21 @@
 import { api } from "@/axios/axios";
 
 export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
+  | "order_placed"
+  | "accepted"
+  | "in_progress"
+  | "on_the_way"
   | "delivered"
   | "cancelled";
+
+export interface OrderStatusTimestamps {
+  orderPlacedAt?: string;
+  acceptedAt?: string;
+  inProgressAt?: string;
+  onTheWayAt?: string;
+  deliveredAt?: string;
+  cancelledAt?: string;
+}
 
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
 
@@ -67,6 +76,7 @@ export interface DashboardOrder {
   paymentMethod: "cash_on_delivery";
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
+  statusTimestamps?: OrderStatusTimestamps;
   totalItems: number;
   subtotal: number;
   shippingFee: number;
@@ -219,6 +229,48 @@ export const adminUpdateOrder = async (
 export const getMyOrders = async (): Promise<{ orders: DashboardOrder[] }> => {
   const { data } = await api.get<{ orders: DashboardOrder[] }>(
     "/api/orders/my-orders",
+  );
+  return data;
+};
+
+export interface TrackedOrderItem {
+  productId: string;
+  variantId?: string;
+  title: string;
+  image?: string;
+  variantOptions?: Record<string, string>;
+  quantity: number;
+}
+
+export interface TrackedOrder {
+  orderNumber: string;
+  orderStatus: OrderStatus;
+  statusTimestamps?: OrderStatusTimestamps;
+  createdAt: string;
+  updatedAt: string;
+  totalItems: number;
+  total: number;
+  paymentMethod: "cash_on_delivery";
+  paymentStatus: PaymentStatus;
+  items: TrackedOrderItem[];
+  courier?: {
+    provider: "steadfast";
+    trackingCode?: string;
+    status?: string;
+    trackingMessage?: string;
+    bookedAt?: string;
+    lastSyncedAt?: string;
+    trackingHistory?: OrderCourierTrackingStep[];
+  };
+}
+
+export const trackOrder = async (payload: {
+  orderId: string;
+  contact: string;
+}): Promise<{ order: TrackedOrder }> => {
+  const { data } = await api.post<{ order: TrackedOrder }>(
+    "/api/orders/track",
+    payload,
   );
   return data;
 };

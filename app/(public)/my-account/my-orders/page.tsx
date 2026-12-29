@@ -13,24 +13,24 @@ const STATUS_META: Record<
   OrderStatus,
   { label: string; message: string; badgeClass: string }
 > = {
-  pending: {
-    label: "Pending",
-    message: "Your Order is awaiting confirmation",
+  order_placed: {
+    label: "Order Placed",
+    message: "Your Order has been placed and is awaiting confirmation",
     badgeClass: "border-warning text-warning bg-warning/10",
   },
-  confirmed: {
+  accepted: {
     label: "Accepted",
     message: "Your Order has been Accepted",
     badgeClass:
       "border-brand-secondary text-brand-primary bg-brand-secondary/15",
   },
-  processing: {
-    label: "Processing",
+  in_progress: {
+    label: "In Progress",
     message: "Your Order is being prepared",
     badgeClass: "border-info text-info bg-info/10",
   },
-  shipped: {
-    label: "Shipped",
+  on_the_way: {
+    label: "On the Way",
     message: "Your Order is on the way",
     badgeClass: "border-primary text-primary bg-primary/10",
   },
@@ -125,10 +125,10 @@ const MyOrders = () => {
           >
             <option value="all">All</option>
             <option value="oldest">Oldest First</option>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Accepted</option>
-            <option value="processing">Processing</option>
-            <option value="shipped">Shipped</option>
+            <option value="order_placed">Order Placed</option>
+            <option value="accepted">Accepted</option>
+            <option value="in_progress">In Progress</option>
+            <option value="on_the_way">On the Way</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
           </select>

@@ -599,7 +599,7 @@ const CourierHub = () => {
                 <input
                   type="text"
                   className="input input-bordered input-sm w-full"
-                  placeholder="e.g. FRM-20261222-ABC123"
+                  placeholder="e.g. FRM-7K9P2X"
                   value={returnInvoice}
                   onChange={(e) => setReturnInvoice(e.target.value)}
                 />
