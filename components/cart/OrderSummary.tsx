@@ -120,7 +120,7 @@ const OrderSummary = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="btn btn-brand-primary w-full rounded-full mt-5 h-12"
+          className={`btn ${isSubmitting ? "" : "btn-brand-primary"} w-full rounded-full mt-5 h-12`}
         >
           {isSubmitting ? (
             <>

@@ -30,6 +30,7 @@ import {
 import type { ConfirmedOrder } from "@/types/types";
 import CheckoutSkeleton from "../skeleton/CheckoutSkeleton";
 import CheckoutLoginModal from "./CheckoutLoginModal";
+import CheckoutOtpModal from "./CheckoutOtpModal";
 import { LATEST_CONFIRMED_ORDER_KEY } from "./OrderConfirmedClient";
 import OrderSummary from "./OrderSummary";
 import { getSelectStyles } from "./selectStyles";
@@ -62,6 +63,14 @@ const CheckoutPageClient = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
+  const [pendingCheckoutData, setPendingCheckoutData] =
+    useState<CheckoutFormData | null>(null);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpExpiresIn, setOtpExpiresIn] = useState(0);
+  const [otpResendCooldown, setOtpResendCooldown] = useState(0);
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
     string | "new" | null
   >(null);
@@ -240,6 +249,28 @@ const CheckoutPageClient = () => {
     });
   }, [isHydrated, items, subtotal, totalItems]);
 
+  useEffect(() => {
+    if (!isOtpModalOpen) return;
+    const timer = window.setInterval(() => {
+      setOtpExpiresIn((prev) => (prev > 0 ? prev - 1 : 0));
+      setOtpResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isOtpModalOpen]);
+
+  const sendOtpRequest = useCallback(async (phone: string) => {
+    const response = await api.post<{
+      message: string;
+      expiresInSeconds?: number;
+      resendCooldownSeconds?: number;
+    }>("/api/orders/otp/send", { phone });
+
+    setOtpExpiresIn(response.data?.expiresInSeconds ?? 300);
+    setOtpResendCooldown(response.data?.resendCooldownSeconds ?? 60);
+    setOtpError(null);
+    return response.data;
+  }, []);
+
   const onSubmit: SubmitHandler<CheckoutFormData> = async (data) => {
     if (items.length === 0) {
       toast.error("Your cart is empty.");
@@ -248,6 +279,54 @@ const CheckoutPageClient = () => {
 
     setIsSubmitting(true);
     try {
+      const res = await sendOtpRequest(data.phone);
+      setPendingCheckoutData(data);
+      setIsOtpModalOpen(true);
+      toast.success(
+        res?.message || "Verification code sent to your mobile number.",
+      );
+    } catch (error: unknown) {
+      const errData = (
+        error as {
+          response?: { data?: { message?: string; retryAfterSeconds?: number } };
+        }
+      )?.response?.data;
+      const message =
+        errData?.message ||
+        "We couldn't send the verification code right now. Please try again.";
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!pendingCheckoutData || otpResendCooldown > 0 || isResendingOtp) return;
+
+    setIsResendingOtp(true);
+    setOtpError(null);
+    try {
+      const res = await sendOtpRequest(pendingCheckoutData.phone);
+      toast.success(res?.message || "A new verification code has been sent.");
+    } catch (error: unknown) {
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ||
+        "We couldn't resend the verification code right now. Please try again.";
+      setOtpError(message);
+      toast.error(message);
+    } finally {
+      setIsResendingOtp(false);
+    }
+  };
+
+  const handleVerifyAndPlaceOrder = async (otp: string) => {
+    if (!pendingCheckoutData || items.length === 0) return;
+
+    setIsVerifyingOtp(true);
+    setOtpError(null);
+    try {
+      const data = pendingCheckoutData;
       const purchaseEventId = generateMetaEventId("purchase");
       const orderPayload = {
         customer: {
@@ -278,6 +357,7 @@ const CheckoutPageClient = () => {
               },
         deliveryAddressType: data.deliveryAddressType,
         paymentMethod: "cash_on_delivery",
+        otp,
         items: items.map((item) => ({
           productId: item.productId,
           variantId: item.variantId,
@@ -302,16 +382,18 @@ const CheckoutPageClient = () => {
         );
       }
 
+      setIsOtpModalOpen(false);
+      setPendingCheckoutData(null);
       clearCart();
       toast.success("Order confirmed! Payment will be collected on delivery.");
       router.push("/order-confirmed");
     } catch (error: unknown) {
       const message =
         (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Could not place order. Please try again.";
-      toast.error(message);
+          ?.data?.message || "Could not verify OTP or place order. Please try again.";
+      setOtpError(message);
     } finally {
-      setIsSubmitting(false);
+      setIsVerifyingOtp(false);
     }
   };
 
@@ -956,6 +1038,23 @@ const CheckoutPageClient = () => {
       <CheckoutLoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+      />
+      <CheckoutOtpModal
+        isOpen={isOtpModalOpen}
+        phone={pendingCheckoutData?.phone || ""}
+        isVerifying={isVerifyingOtp}
+        isResending={isResendingOtp}
+        resendCooldown={otpResendCooldown}
+        expiresIn={otpExpiresIn}
+        errorMessage={otpError}
+        onClose={() => {
+          if (!isVerifyingOtp) {
+            setIsOtpModalOpen(false);
+            setOtpError(null);
+          }
+        }}
+        onVerify={handleVerifyAndPlaceOrder}
+        onResend={handleResendOtp}
       />
     </div>
   );

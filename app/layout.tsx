@@ -4,6 +4,7 @@ import "./globals.css";
 import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
+import { SocketProvider } from "@/context/SocketProvider";
 import { CartProvider } from "@/context/CartProvider";
 import {
   DEFAULT_OG_IMAGE,
@@ -81,12 +82,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       >
         <QueryProvider>
           <AuthProvider>
-            <CartProvider>
-              <DrawerProvider>
-                <Toaster position="top-center" richColors />
-                {children}
-              </DrawerProvider>
-            </CartProvider>
+            <SocketProvider>
+              <CartProvider>
+                <DrawerProvider>
+                  <Toaster position="top-center" richColors />
+                  {children}
+                </DrawerProvider>
+              </CartProvider>
+            </SocketProvider>
           </AuthProvider>
         </QueryProvider>
       </body>
