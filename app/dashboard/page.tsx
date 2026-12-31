@@ -1,7 +1,9 @@
+import DashboardOverviewClient from "@/components/dashboard/overview/DashboardOverviewClient";
+
 export const instant = false;
 
 const page = () => {
-  return <div>page</div>;
+  return <DashboardOverviewClient />;
 };
 
 export default page;

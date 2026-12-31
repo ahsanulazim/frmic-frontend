@@ -27,6 +27,7 @@ import {
   getMetaTrackingContext,
   trackMetaEvent,
 } from "@/lib/metaPixel";
+import { getStoredTrafficAttribution } from "@/lib/traffic-attribution";
 import type { ConfirmedOrder } from "@/types/types";
 import CheckoutSkeleton from "../skeleton/CheckoutSkeleton";
 import CheckoutLoginModal from "./CheckoutLoginModal";
@@ -364,6 +365,8 @@ const CheckoutPageClient = () => {
           quantity: item.quantity,
         })),
         metaTracking: getMetaTrackingContext(purchaseEventId),
+        trafficSource: getStoredTrafficAttribution()?.source || "organic",
+        utmCampaign: getStoredTrafficAttribution()?.utmCampaign || "",
       };
 
       const response = await api.post<{

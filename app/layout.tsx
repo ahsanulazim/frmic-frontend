@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import { Hind_Siliguri, Inter_Tight, Manrope } from "next/font/google";
 import "./globals.css";
+import TrafficAttributionTracker from "@/components/analytics/TrafficAttributionTracker";
 import { DrawerProvider } from "@/context/DrawerProvider";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthProvider";
@@ -70,18 +72,22 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
+
   return (
     <html
       lang="en"
       className={`${interTight.variable} ${manrope.variable} ${hindsiliguri.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}
       <body className="min-h-full flex flex-col font-manrope">
         <QueryProvider>
           <AuthProvider>
             <SocketProvider>
               <CartProvider>
                 <DrawerProvider>
+                  <TrafficAttributionTracker />
                   <Toaster position="top-center" richColors />
                   {children}
                 </DrawerProvider>
