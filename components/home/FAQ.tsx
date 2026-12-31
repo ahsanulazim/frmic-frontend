@@ -13,78 +13,93 @@ const FAQ = () => {
       </div>
       <div className="flex max-lg:flex-col justify-between gap-5">
         <div className="lg:flex-2/3 xl:flex-3/4 space-y-2">
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" defaultChecked />
-            <div className="collapse-title font-semibold">
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+            open
+          >
+            <summary className="collapse-title font-semibold">
               Can I upload my own photo for a custom frame?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               Yes! You can upload your own photo for a custom frame. Click on
-              the "Customize" or "Design Your Own" button on the product page to
-              get started.
+              the &quot;Customize&quot; or &quot;Design Your Own&quot; button on
+              the product page to get started.
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               Can I request a custom frame size?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               Custom sizes may be available depending on the frame design and
               material. Contact us before placing your order to confirm
               availability.
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               Can I add custom text, names, or dates?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               Yes! You can add any custom text, names or dates to make it feel
               more personalized.
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               Will the actual product look exactly like the website images?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               A subtle color difference you may find with the website image but
               everything else is 100% exact!
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               Do you deliver all over Bangladesh?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               We deliver all over Bangladesh. You can order from anywhere.
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               How long does delivery take?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               Usually it takes 48 hours for Dhaka and 2-3 days for outside
               Dhaka.
             </div>
-          </div>
-          <div className="collapse collapse-arrow bg-base-100 border border-base-300">
-            <input type="radio" name="my-accordion-2" />
-            <div className="collapse-title font-semibold">
+          </details>
+          <details
+            className="collapse collapse-arrow bg-base-100 border border-base-300"
+            name="my-accordion-det-1"
+          >
+            <summary className="collapse-title font-semibold">
               How much does shipping cost?
-            </div>
+            </summary>
             <div className="collapse-content text-sm">
               An 1kg parcel within Dhaka costs 75tk and outside Dhaka it costs
               135tk. It may increase according to parcel weight. It will cost
               20tk for each additional kg.
             </div>
-          </div>
+          </details>
         </div>
         <div className="lg:flex-1/3 xl:flex-1/4">
           <div className="card bg-base-100">

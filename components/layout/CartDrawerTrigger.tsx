@@ -11,9 +11,9 @@ const CartDrawerTrigger = () => {
       <label
         htmlFor="my-drawer-1"
         className="btn btn-ghost btn-circle btn-outline relative"
-        aria-label="Open shopping cart"
       >
-        <LuShoppingBag className="size-5" />
+        <span className="sr-only">Open shopping cart</span>
+        <LuShoppingBag className="size-5" aria-hidden="true" />
         {isHydrated && totalItems > 0 && (
           <span className="badge badge-xs badge-primary bg-brand-primary border-brand-primary text-white absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-[11px] font-bold">
             {totalItems > 99 ? "99+" : totalItems}
