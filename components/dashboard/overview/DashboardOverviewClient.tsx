@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LuCalendar, LuRefreshCw } from "react-icons/lu";
 import { getDashboardOverview } from "@/api/dashboard";
+import { useSocket } from "@/context/SocketProvider";
 import DailySalesHeatmapCard from "./DailySalesHeatmapCard";
 import KpiGrid from "./KpiGrid";
-import {
-  DASHBOARD_DATA_BY_RANGE,
-  type TimeRange,
-} from "./mockDashboardData";
+import { DASHBOARD_DATA_BY_RANGE, type TimeRange } from "./mockDashboardData";
 import ProfitOverviewCard from "./ProfitOverviewCard";
 import RecentOrdersCard from "./RecentOrdersCard";
 import SalesOverviewCard from "./SalesOverviewCard";
@@ -24,12 +22,34 @@ const TIME_RANGES: Array<{ value: TimeRange; label: string }> = [
 
 const DashboardOverviewClient = () => {
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
+  const queryClient = useQueryClient();
+  const { socket, isConnected } = useSocket();
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["dashboard-overview", timeRange],
     queryFn: () => getDashboardOverview(timeRange),
     staleTime: 60_000,
   });
+
+  useEffect(() => {
+    if (!socket) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const handleInvalidate = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void queryClient.invalidateQueries({
+          queryKey: ["dashboard-overview"],
+        });
+      }, 400);
+    };
+
+    socket.on("dashboard:invalidate", handleInvalidate);
+    return () => {
+      if (timer) clearTimeout(timer);
+      socket.off("dashboard:invalidate", handleInvalidate);
+    };
+  }, [socket, queryClient]);
 
   const fallback = DASHBOARD_DATA_BY_RANGE[timeRange];
   const currentData = data ?? fallback;
@@ -38,23 +58,11 @@ const DashboardOverviewClient = () => {
     <main className="space-y-4">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-base-content">
-              Dashboard Overview
-            </h1>
-            {data ? (
-              <span className="badge badge-xs bg-emerald-500/15 text-emerald-700 border-none font-medium">
-                Live ·{" "}
-                {data.trafficSourceProvider === "ga4" ? "GA4" : "First-Party"}
-              </span>
-            ) : isError ? (
-              <span className="badge badge-xs bg-amber-500/15 text-amber-700 border-none font-medium">
-                Offline Preview
-              </span>
-            ) : null}
-          </div>
+          <h1 className="text-2xl font-bold text-base-content">
+            Dashboard Overview
+          </h1>
           <p className="text-xs text-base-content/60">
-            Store performance, order fulfillment, and traffic attribution (BDT)
+            Store performance, order fulfillment, and traffic attribution
           </p>
         </div>
 

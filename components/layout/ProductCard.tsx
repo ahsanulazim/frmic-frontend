@@ -96,8 +96,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
             17% off
           </div>
           <Image
-            width={600}
-            height={600}
+            width={250}
+            height={250}
             className="aspect-square object-cover w-full"
             src="/product/Botanical-Art.png"
             alt="Framed Poster"
@@ -194,8 +194,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </div>
         )}
         <Image
-          width={600}
-          height={600}
+          width={250}
+          height={250}
           className="aspect-square object-cover w-full"
           src={imageUrl}
           alt={imageAlt}

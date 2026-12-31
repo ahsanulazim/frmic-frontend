@@ -9,7 +9,7 @@ const Dock = () => {
 
   return (
     <div
-      className="dock sticky bottom-0 bg-brand-primary lg:hidden z-20"
+      className="dock sticky bottom-0 bg-brand-primary text-white lg:hidden z-20"
       data-theme="dark"
     >
       <Link href="/">

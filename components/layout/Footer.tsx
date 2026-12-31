@@ -45,15 +45,27 @@ const Footer = async () => {
             <div className="flex items-center gap-4 mt-5">
               <a
                 target="_blank"
+                rel="noopener noreferrer"
                 href="https://www.facebook.com/jonakidigitalstudio"
+                aria-label="Facebook"
               >
-                <FaFacebook className="size-6" />
+                <FaFacebook className="size-6" aria-hidden="true" />
               </a>
-              <a target="_blank" href="https://wa.me/8801711824678">
-                <FaWhatsapp className="size-6" />
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://wa.me/8801711824678"
+                aria-label="WhatsApp"
+              >
+                <FaWhatsapp className="size-6" aria-hidden="true" />
               </a>
-              <a target="_blank" href="#">
-                <FaYoutube className="size-6" />
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="#"
+                aria-label="YouTube"
+              >
+                <FaYoutube className="size-6" aria-hidden="true" />
               </a>
             </div>
           </div>
