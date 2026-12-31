@@ -11,7 +11,7 @@ import {
 
 const Footer = async () => {
   return (
-    <footer className="bg-brand-primary">
+    <footer className="bg-brand-primary" data-theme="dark">
       <section className="border-b border-b-brand-secondary relative overflow-hidden">
         <div className="relative max-w-360 mx-auto px-5 py-10 grid grid-cols-2 lg:grid-cols-4 brand-footer gap-5 z-10">
           <div className="max-sm:col-span-2">

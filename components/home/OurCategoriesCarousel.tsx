@@ -122,7 +122,6 @@ const OurCategoriesCarousel = ({ categories }: OurCategoriesCarouselProps) => {
                     alt={category.name}
                     width={400}
                     height={400}
-                    unoptimized
                     className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 ) : (

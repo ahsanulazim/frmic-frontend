@@ -1,0 +1,23 @@
+# Framic by Jonaki Digital Studio
+
+> Framic is an online photo frame, framed poster, and digital wall art store based in Dhaka, Bangladesh, operated by Jonaki Digital Studio. We deliver across all of Bangladesh.
+
+## Store Overview
+- **Brand:** Framic by Jonaki Digital Studio
+- **Website:** https://framic.studiojonaki.com
+- **Location:** 14B Tinshed Colony, Mirpur-14, Dhaka-1206, Bangladesh
+- **Phone / WhatsApp:** +8801711824678
+- **Email:** contact@studiojonaki.com
+- **Currency:** Bangladeshi Taka (BDT / ৳)
+- **Delivery Coverage:** Nationwide across Bangladesh (typically 48 hours inside Dhaka, 2–3 days outside Dhaka)
+- **Shipping Rates:** 75 BDT for a 1 kg parcel inside Dhaka; 135 BDT outside Dhaka (+20 BDT per additional kg)
+
+## Key Pages
+- [Home](https://framic.studiojonaki.com/): Featured collections, categories, new arrivals, and FAQs.
+- [All Frames](https://framic.studiojonaki.com/frames): Full catalog of photo frames, posters, and wall art with category, price, availability, and attribute filters.
+- [Blog](https://framic.studiojonaki.com/blog): Framing guides, home decor inspiration, and wall art tips.
+- [Contact Us](https://framic.studiojonaki.com/contact-us): Custom framing inquiries, bulk orders, and customer support.
+- [Sitemap](https://framic.studiojonaki.com/sitemap.xml): Full index of public categories, products, and blog articles.
+
+## Custom Orders
+- Customers can request custom photo uploads, custom frame sizes (subject to design and material), and personalized text, names, or dates by contacting the studio before placing an order.

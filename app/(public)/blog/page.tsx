@@ -1,13 +1,32 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import BlogListingContent from "@/components/blog/BlogListingContent";
 import BlogListingSkeleton from "@/components/blog/BlogListingSkeleton";
 
+const BLOG_DESCRIPTION =
+  "Explore framing guides, home decor inspiration, wall art tips, and the latest updates from Framic.";
+
 export const metadata: Metadata = {
-  title: "Blog | Framic",
-  description:
-    "Explore framing guides, home decor inspiration, wall art tips, and the latest updates from Framic.",
+  title: "Blog",
+  description: BLOG_DESCRIPTION,
+  alternates: {
+    canonical: "/blog",
+  },
+  openGraph: {
+    title: `Blog | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
+    url: "/blog",
+    type: "website",
+    images: [{ url: DEFAULT_OG_IMAGE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Blog | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 interface BlogPageProps {

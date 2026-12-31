@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import TrackOrderClient from "@/components/orders/TrackOrderClient";
 
 export const metadata: Metadata = {
-  title: "Track Your Order | Framic",
+  title: "Track Your Order",
   description:
     "Track your Framic order status in real time using your Order ID and email address or phone number.",
+  robots: NOINDEX_ROBOTS,
 };
 
 const TrackYourOrderPage = () => {

@@ -2,6 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { DashboardBlog } from "@/api/blogs";
+import {
+  DEFAULT_OG_IMAGE,
+  NOINDEX_ROBOTS,
+  SITE_NAME,
+} from "@/lib/seo";
 import BlogDetailContent from "@/components/blog/BlogDetailContent";
 import BlogDetailSkeleton from "@/components/blog/BlogDetailSkeleton";
 
@@ -35,27 +40,35 @@ export async function generateMetadata({
   const { slug } = await params;
   const blog = await getCachedBlogForMetadata(slug);
   if (!blog) {
-    return { title: "Blog Not Found | Framic" };
+    return {
+      title: "Blog Not Found",
+      robots: NOINDEX_ROBOTS,
+    };
   }
 
-  const title = blog.seo?.metaTitle || `${blog.title} | Framic`;
+  const title = blog.seo?.metaTitle || blog.title;
   const description = blog.seo?.metaDescription || blog.excerpt || "";
-  const images = blog.coverImage?.url ? [blog.coverImage.url] : undefined;
+  const imageUrl = blog.coverImage?.url || DEFAULT_OG_IMAGE;
+  const canonicalPath = `/blog/${slug}`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title,
+      title: `${title} | ${SITE_NAME}`,
       description,
+      url: canonicalPath,
       type: "article",
-      images,
+      images: [{ url: imageUrl }],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: `${title} | ${SITE_NAME}`,
       description,
-      images,
+      images: [imageUrl],
     },
   };
 }

@@ -87,11 +87,23 @@ const homeJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "Store"],
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
       logo: toAbsoluteUrl("/brand/logo.svg"),
+      image: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+      telephone: "+8801711824678",
+      email: "contact@studiojonaki.com",
+      priceRange: "৳",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "14B Tinshed Colony, Mirpur-14",
+        addressLocality: "Dhaka",
+        postalCode: "1206",
+        addressCountry: "BD",
+      },
+      areaServed: "Bangladesh",
       sameAs: ["https://www.facebook.com/jonakidigitalstudio"],
     },
     {

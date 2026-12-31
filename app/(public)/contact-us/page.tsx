@@ -1,14 +1,81 @@
 import ContactForm from "@/components/contact/ContactForm";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  serializeJsonLd,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { FaEnvelope, FaLocationDot, FaPhone } from "react-icons/fa6";
 import { HiSparkles } from "react-icons/hi2";
 
+const CONTACT_DESCRIPTION =
+  "Get in touch with Framic by Jonaki Digital Studio for custom framing inquiries, bulk orders, or customer support.";
+
 export const metadata: Metadata = {
-  title: "Contact Us | Framic",
-  description:
-    "Get in touch with Framic by Jonaki Digital Studio for custom framing inquiries, bulk orders, or customer support.",
+  title: "Contact Us",
+  description: CONTACT_DESCRIPTION,
+  alternates: {
+    canonical: "/contact-us",
+  },
+  openGraph: {
+    title: `Contact Us | ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
+    url: "/contact-us",
+    type: "website",
+    images: [{ url: DEFAULT_OG_IMAGE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Contact Us | ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+};
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${SITE_URL}/contact-us`,
+      url: `${SITE_URL}/contact-us`,
+      name: `Contact Us | ${SITE_NAME}`,
+      description: CONTACT_DESCRIPTION,
+      mainEntity: {
+        "@type": ["Organization", "Store"],
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        logo: toAbsoluteUrl("/brand/logo.svg"),
+        telephone: "+8801711824678",
+        email: "contact@studiojonaki.com",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "14B Tinshed Colony, Mirpur-14",
+          addressLocality: "Dhaka",
+          postalCode: "1206",
+          addressCountry: "BD",
+        },
+        areaServed: "Bangladesh",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Contact Us",
+          item: `${SITE_URL}/contact-us`,
+        },
+      ],
+    },
+  ],
 };
 
 const CONTACT_CARDS = [
@@ -38,6 +105,10 @@ const CONTACT_CARDS = [
 const ContactUsPage = () => {
   return (
     <div data-theme="light">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactJsonLd) }}
+      />
       {/* Page Header (matching Blog & public pages) */}
       <section className="bg-[#faf7f5] border-b border-base-200">
         <div className="max-w-360 mx-auto px-5 pt-28 pb-10 text-center space-y-2">
