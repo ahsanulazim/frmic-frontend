@@ -17,10 +17,11 @@ const Navbar = () => {
           <div className="flex-none lg:hidden">
             <label
               htmlFor="my-drawer-2"
-              aria-label="open sidebar"
               className="btn btn-square btn-ghost drawer-button"
             >
+              <span className="sr-only">Open Sidebar</span>
               <svg
+                aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
