@@ -4,10 +4,10 @@ import { api } from "@/axios/axios";
 import SocialLogin from "@/components/auth/SocialLogin";
 import type { UserData } from "@/context/UserProvider";
 import { auth } from "@/firebase/firebase.config";
-import { getDefaultRouteForRole } from "@/lib/auth-role";
 import { clearServerSession, createServerSession } from "@/lib/auth-session";
 import { registerSchema } from "@/schema/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,6 +31,7 @@ const RegisterForm = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
@@ -62,8 +63,17 @@ const RegisterForm = () => {
         "/api/users/create-user",
         { name: data.name },
       );
-      toast.success("Account Created Successfully");
-      router.replace(getDefaultRouteForRole(created.user.role));
+      queryClient.setQueryData(["currentUser", cred.user.uid], created.user);
+
+      let otpSent = false;
+      try {
+        await api.post("/api/auth/send-verification-otp");
+        otpSent = true;
+      } catch {
+        // VerifyEmailForm will retry sending on mount if initial send fails
+      }
+      toast.success("Account created! Please verify your email.");
+      router.replace(otpSent ? "/verify-email?sent=1" : "/verify-email");
       router.refresh();
     } catch (error: any) {
       if (createdFirebaseUser) {

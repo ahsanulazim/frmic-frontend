@@ -7,6 +7,7 @@ import { getDefaultRouteForRole } from "@/lib/auth-role";
 import { createServerSession } from "@/lib/auth-session";
 import { loginSchema } from "@/schema/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,6 +37,7 @@ const LoginForm = ({ onSuccess, headingId, className }: LoginFormProps) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -60,6 +62,15 @@ const LoginForm = ({ onSuccess, headingId, className }: LoginFormProps) => {
       );
       await createServerSession(cred.user);
       const { data: meData } = await api.get<{ user: UserData }>("/api/users/me");
+      queryClient.setQueryData(["currentUser", cred.user.uid], meData.user);
+
+      if (!meData.user.emailVerified) {
+        toast.info("Please verify your email to continue.");
+        router.replace("/verify-email");
+        router.refresh();
+        return;
+      }
+
       toast.success("Successfully Logged in!");
       if (onSuccess) {
         onSuccess(meData.user);

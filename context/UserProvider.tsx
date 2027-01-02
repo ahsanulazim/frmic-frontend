@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@/axios/axios";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   Dispatch,
@@ -41,17 +42,40 @@ export function UserProvider({
   initialUser: UserData;
   children: React.ReactNode;
 }) {
-  const [user, setUser] = useState<UserData>(initialUser);
+  const [user, setUserState] = useState<UserData>(initialUser);
+  const queryClient = useQueryClient();
+
+  const syncQueryCache = useCallback(
+    (nextUser: UserData) => {
+      queryClient.setQueriesData<UserData>(
+        { queryKey: ["currentUser"] },
+        nextUser,
+      );
+    },
+    [queryClient],
+  );
+
+  const setUser: Dispatch<SetStateAction<UserData>> = useCallback(
+    (value) => {
+      setUserState((prev) => {
+        const next = typeof value === "function" ? value(prev) : value;
+        syncQueryCache(next);
+        return next;
+      });
+    },
+    [syncQueryCache],
+  );
 
   const refreshUser = useCallback(async () => {
     try {
       const { data } = await api.get<{ user: UserData }>("/api/users/me");
-      setUser(data.user);
+      setUserState(data.user);
+      syncQueryCache(data.user);
       return data.user;
     } catch {
       return null;
     }
-  }, []);
+  }, [syncQueryCache]);
 
   return (
     <UserContext value={{ user, setUser, refreshUser }}>{children}</UserContext>

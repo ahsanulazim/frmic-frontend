@@ -9,6 +9,7 @@ import { useDrawer } from "@/context/DrawerProvider";
 import type { UserData } from "@/context/UserProvider";
 import { canAccessDashboard } from "@/lib/auth-role";
 import { useQuery } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -55,20 +56,27 @@ const Sidebar = () => {
     [categories],
   );
 
-  const { data: userData } = useQuery({
+  const {
+    data: userData,
+    isPending: userLoading,
+    isError: userError,
+  } = useQuery({
     queryKey: ["currentUser", user?.uid],
     queryFn: async () => {
       const { data } = await api.get<{ user: UserData }>("/api/users/me");
       return data.user;
     },
     enabled: !!user,
-    retry: false,
+    retry: (failureCount, error) =>
+      isAxiosError(error) && error.response?.status === 401 && failureCount < 2,
+    retryDelay: 400,
   });
 
   const isShopRoute = pathname === "/frames" || pathname.startsWith("/frames/");
   const displayName =
     userData?.name || user?.displayName || user?.email?.split("@")[0] || "User";
   const displayEmail = userData?.email || user?.email || "";
+  const avatarUrl = userData?.avatar || user?.photoURL || "";
   const isDashboardUser = canAccessDashboard(userData?.role);
 
   return (
@@ -186,7 +194,7 @@ const Sidebar = () => {
 
       {/* Bottom: Account & Auth Section */}
       <div className="border-t border-base-300 pt-4 mt-4">
-        {authLoading ? (
+        {authLoading || (!!user && userLoading) ? (
           <div className="flex items-center gap-3 p-2">
             <div className="skeleton size-10 rounded-full shrink-0" />
             <div className="flex flex-col gap-1.5 w-full">
@@ -194,15 +202,25 @@ const Sidebar = () => {
               <div className="skeleton h-3 w-40" />
             </div>
           </div>
-        ) : user ? (
+        ) : user && !userError && userData ? (
           <div className="space-y-2">
             <div className="flex items-center gap-3 px-2 py-1.5 rounded-box bg-base-200">
               <div className="avatar placeholder">
-                <div className="bg-brand-primary text-white w-10 rounded-full flex items-center justify-center">
-                  <span className="text-sm font-semibold uppercase">
-                    {displayName.charAt(0)}
-                  </span>
-                </div>
+                {avatarUrl ? (
+                  <div className="w-10 rounded-full ring-2 ring-brand-primary/30">
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="bg-brand-primary text-white w-10 rounded-full flex items-center justify-center">
+                    <span className="text-sm font-semibold uppercase">
+                      {displayName.charAt(0)}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-sm truncate">{displayName}</p>

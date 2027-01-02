@@ -6,7 +6,8 @@ import type { UserData } from "@/context/UserProvider";
 import { auth } from "@/firebase/firebase.config";
 import { canAccessDashboard } from "@/lib/auth-role";
 import { clearServerSession } from "@/lib/auth-session";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,15 +23,22 @@ import { toast } from "sonner";
 const NavbarAccountDropdown = () => {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  const { data: userData } = useQuery({
+  const {
+    data: userData,
+    isPending: userLoading,
+    isError: userError,
+  } = useQuery({
     queryKey: ["currentUser", user?.uid],
     queryFn: async () => {
       const { data } = await api.get<{ user: UserData }>("/api/users/me");
       return data.user;
     },
     enabled: !!user,
-    retry: false,
+    retry: (failureCount, error) =>
+      isAxiosError(error) && error.response?.status === 401 && failureCount < 2,
+    retryDelay: 400,
   });
 
   const closeDropdown = () => {
@@ -44,6 +52,7 @@ const NavbarAccountDropdown = () => {
     try {
       await clearServerSession();
       await signOut(auth);
+      queryClient.removeQueries({ queryKey: ["currentUser"] });
       router.replace("/login");
       router.refresh();
       toast.warning("Logged Out!");
@@ -52,11 +61,11 @@ const NavbarAccountDropdown = () => {
     }
   };
 
-  if (authLoading) {
+  if (authLoading || (!!user && userLoading)) {
     return <div className="skeleton size-10 rounded-full max-sm:hidden" />;
   }
 
-  if (!user) {
+  if (!user || userError || !userData) {
     return (
       <Link href="/login" className="max-sm:hidden">
         <button className="btn btn-brand-primary rounded-full">

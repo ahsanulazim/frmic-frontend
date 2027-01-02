@@ -20,6 +20,10 @@ export const metadata: Metadata = {
 const layout = async ({ children }: { children: React.ReactNode }) => {
   const user = await requireServerUser();
 
+  if (!user.emailVerified) {
+    redirect("/verify-email");
+  }
+
   if (!canAccessDashboard(user.role)) {
     redirect("/my-account");
   }

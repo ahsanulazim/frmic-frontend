@@ -3,6 +3,7 @@
 import { useUser } from "@/context/UserProvider";
 import { auth } from "@/firebase/firebase.config";
 import { clearServerSession } from "@/lib/auth-session";
+import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,11 +19,16 @@ import { toast } from "sonner";
 const ProfileDrop = () => {
   const { user } = useUser();
   const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const avatarUrl = user.avatar || "";
+  const avatarInitial = (user.name?.trim().charAt(0) || "U").toUpperCase();
 
   const handleLogout: () => void = async () => {
     try {
       await clearServerSession();
       await signOut(auth);
+      queryClient.removeQueries({ queryKey: ["currentUser"] });
       router.replace("/");
       router.refresh();
       toast.warning("Logged Out!");
@@ -35,13 +41,20 @@ const ProfileDrop = () => {
   return (
     <div className="dropdown dropdown-end">
       <div tabIndex={0} role="button" className="btn p-1 rounded-full">
-        <div className=" avatar">
-          <div className="w-8 rounded-full">
-            <img
-              alt="Tailwind CSS Navbar component"
-              src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
-            />
-          </div>
+        <div className="avatar placeholder">
+          {avatarUrl ? (
+            <div className="w-8 rounded-full">
+              <img
+                alt={user.name || "Profile avatar"}
+                src={avatarUrl}
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div className="bg-brand-primary text-white w-8 rounded-full flex items-center justify-center">
+              <span className="text-xs font-semibold">{avatarInitial}</span>
+            </div>
+          )}
         </div>
         <div className="text-left max-w-30">
           <p className="truncate font-semibold">{user.name}</p>
