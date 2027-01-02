@@ -1,8 +1,11 @@
 import { api } from "@/axios/axios";
 import type { User } from "firebase/auth";
 
-export async function createServerSession(user: User): Promise<void> {
-  const idToken = await user.getIdToken();
+export async function createServerSession(
+  user: User,
+  forceRefresh = false,
+): Promise<void> {
+  const idToken = await user.getIdToken(forceRefresh);
   await api.post("/api/auth/session", { idToken });
 }
 

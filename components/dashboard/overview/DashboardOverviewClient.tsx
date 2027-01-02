@@ -6,6 +6,7 @@ import { LuCalendar, LuRefreshCw } from "react-icons/lu";
 import { getDashboardOverview } from "@/api/dashboard";
 import { useSocket } from "@/context/SocketProvider";
 import DailySalesHeatmapCard from "./DailySalesHeatmapCard";
+import DashboardSkeleton from "@/components/skeleton/DashboardSkeleton";
 import KpiGrid from "./KpiGrid";
 import { DASHBOARD_DATA_BY_RANGE, type TimeRange } from "./mockDashboardData";
 import ProfitOverviewCard from "./ProfitOverviewCard";
@@ -106,11 +107,7 @@ const DashboardOverviewClient = () => {
       </header>
 
       {isLoading && !data ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 xl:col-span-4 skeleton h-80 rounded-box" />
-          <div className="lg:col-span-7 xl:col-span-5 skeleton h-80 rounded-box" />
-          <div className="lg:col-span-12 xl:col-span-3 skeleton h-80 rounded-box" />
-        </div>
+        <DashboardSkeleton />
       ) : (
         <>
           {/* Row 1: 2x3 KPIs | Revenue Bar Chart | Success Rate Gauge */}
